@@ -2,7 +2,7 @@
 
 Hands-on Redis exercises that start with the basics and grow into advanced and distributed system scenarios.
 
-The first backend is Elixir, and the frontend will be built with SolidJS. Styling will use Tailwind CSS with no inline styles. Each kata is intended to combine:
+The first backend is Elixir, and the frontend will be built with SolidJS. Styling will use Tailwind CSS with no inline styles. PostgreSQL is included for shared-data and consistency scenarios where Redis must stay in sync across concurrent work. Each kata is intended to combine:
 
 - technical explanation
 - live coding

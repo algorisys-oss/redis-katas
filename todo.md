@@ -92,7 +92,7 @@
 - [ ] Add shared Elixir helpers for connecting to Redis across exercises
 - [x] Add Elixir modules for each remaining implemented kata
 - [x] Add Elixir tests for each remaining implemented kata
-- [ ] Add PostgreSQL-backed exercises where comparison helps
+- [ ] Add PostgreSQL-backed exercises for shared-data coordination and Redis consistency flows
 - [ ] Decide the structure for future backends beyond Elixir
 - [ ] Add the next backend implementation when ready
 

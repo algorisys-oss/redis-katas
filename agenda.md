@@ -8,7 +8,7 @@ The project should:
 
 - teach Redis incrementally through small exercises
 - include technical explanations and live coding in every exercise
-- support multiple backends for implementations and comparisons, starting with Elixir
+- support multiple backends for implementations, starting with Elixir
 - include a SolidJS frontend for interactive exercise walkthroughs and demos
 - use Docker images for required infrastructure such as Redis and PostgreSQL when needed
 - cover both single-node Redis patterns and distributed coordination topics
@@ -42,7 +42,7 @@ Kata files should be stored as Markdown files using the format `01-title.md`.
 - keep styles organized by page, component, and UI behavior
 - keep room for future backends or client libraries in other languages
 - make exercises runnable locally with minimal host dependencies
-- add PostgreSQL only where comparison or persistence workflows benefit from it
+- add PostgreSQL where shared data, coordination, or Redis consistency workflows benefit from it
 
 ## Frontend Conventions
 
@@ -132,7 +132,7 @@ Use Redis as a cache with clear boundaries.
 - cache-aside
 - write-through and write-behind discussion
 - TTL, invalidation, and stale data risks
-- Redis with PostgreSQL-backed source of truth
+- Redis with PostgreSQL-backed shared data that must remain consistent under concurrent workers
 - live coding: add caching to a read-heavy feature
 
 ### 8. Pub/Sub and Streams
@@ -273,6 +273,6 @@ Keep the repository structure open for future backend folders such as:
 3. create fundamentals kata
 4. add data structure exercises
 5. add transactions and Lua
-6. add caching with PostgreSQL comparison
+6. add caching and PostgreSQL-backed consistency exercises
 7. add locks and distributed locking
 8. add replication, failover, and clustering exercises

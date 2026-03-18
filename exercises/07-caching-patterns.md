@@ -2,7 +2,7 @@
 
 ## Objective
 
-Use Redis as a cache while keeping the source of truth clear.
+Use Redis as a cache and coordination layer while keeping shared data consistent.
 
 ## Prerequisites
 
@@ -14,7 +14,7 @@ Use Redis as a cache while keeping the source of truth clear.
 This kata should cover:
 
 - cache-aside
-- write-through as a comparison point
+- write-through and write-behind coordination patterns
 - invalidation and stale data
 - choosing TTLs
 - why a cache is not the same thing as durable storage
@@ -24,7 +24,7 @@ This kata should cover:
 Create a `RedisKatas.Caching` module that:
 
 1. reads from Redis first
-2. falls back to PostgreSQL or a stubbed data source
+2. falls back to PostgreSQL or a stubbed shared data source
 3. writes the result into Redis on cache miss
 4. invalidates or refreshes on update
 
@@ -32,7 +32,7 @@ Create a `RedisKatas.Caching` module that:
 
 - cache hits and misses are easy to observe
 - stale data behavior is demonstrated explicitly
-- tests prove that the source of truth remains authoritative
+- tests prove Redis and PostgreSQL stay aligned through update paths
 
 ## Failure modes and tradeoffs
 

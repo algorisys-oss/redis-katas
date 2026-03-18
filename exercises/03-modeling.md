@@ -48,4 +48,4 @@ Example session model:
 
 ## Stretch goal
 
-Document how the same feature would look in PostgreSQL and where the Redis model is simpler or harder.
+Document how the same feature would coordinate PostgreSQL-backed shared data with Redis indexes or caches, and identify the consistency risks.
