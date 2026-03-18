@@ -24,9 +24,11 @@
 - [x] Implement the Elixir code for the fundamentals kata
 - [x] Implement the Elixir code for the data structures kata
 - [x] Implement the Elixir code for the modeling kata
+- [x] Implement the Elixir code for the remaining curriculum exercises
 - [x] Add tests for the fundamentals operations
 - [x] Add tests for the data structures kata
 - [x] Add tests for the modeling kata
+- [x] Add tests for the remaining curriculum exercises
 - [x] Verify the initial Elixir backend with `mix test`
 
 ### Frontend
@@ -67,29 +69,29 @@
 
 - [x] Create `02-data-structures.md`
 - [x] Create `03-modeling.md`
-- [ ] Create a transactions kata covering `MULTI`, `EXEC`, and `WATCH`
-- [ ] Create a Lua scripting kata
-- [ ] Create a persistence and durability kata
-- [ ] Create a caching patterns kata
-- [ ] Create a Pub/Sub and Streams kata
-- [ ] Create an advanced Redis features kata
+- [x] Create a transactions kata covering `MULTI`, `EXEC`, and `WATCH`
+- [x] Create a Lua scripting kata
+- [x] Create a persistence and durability kata
+- [x] Create a caching patterns kata
+- [x] Create a Pub/Sub and Streams kata
+- [x] Create an advanced Redis features kata
 
 ### Distributed Redis curriculum
 
-- [ ] Create a locks and coordination kata
-- [ ] Create a distributed locking kata
-- [ ] Create a reliability under failure kata
-- [ ] Create a replication and Sentinel kata
-- [ ] Create a clustering and sharding kata
-- [ ] Create a performance and observability kata
-- [ ] Create capstone scenario katas
+- [x] Create a locks and coordination kata
+- [x] Create a distributed locking kata
+- [x] Create a reliability under failure kata
+- [x] Create a replication and Sentinel kata
+- [x] Create a clustering and sharding kata
+- [x] Create a performance and observability kata
+- [x] Create capstone scenario katas
 
 ### Backend growth
 
 - [x] Add a backend API for real playground execution
 - [ ] Add shared Elixir helpers for connecting to Redis across exercises
-- [ ] Add Elixir modules for each remaining implemented kata
-- [ ] Add Elixir tests for each remaining implemented kata
+- [x] Add Elixir modules for each remaining implemented kata
+- [x] Add Elixir tests for each remaining implemented kata
 - [ ] Add PostgreSQL-backed exercises where comparison helps
 - [ ] Decide the structure for future backends beyond Elixir
 - [ ] Add the next backend implementation when ready
@@ -125,6 +127,6 @@
 - [x] Expand the remaining kata files into teachable exercises
 - [x] Implement and test the Elixir fundamentals kata
 - [x] Expand the frontend to browse multiple katas
-- [ ] Add the next Redis curriculum katas in order
-- [ ] Add distributed Redis scenarios and capstones
+- [x] Add the next Redis curriculum katas in order
+- [x] Add distributed Redis scenarios and capstones
 - [ ] Strengthen docs, scripts, and CI after the core flow is in place

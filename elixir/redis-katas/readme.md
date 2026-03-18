@@ -32,6 +32,10 @@ The backend also includes:
 
 - `RedisKatas.DataStructures` for lists, sets, sorted sets, and hashes
 - `RedisKatas.Modeling` for a simple session-oriented Redis model
+- `RedisKatas.Atomicity`, `RedisKatas.Lua`, and `RedisKatas.Persistence`
+- `RedisKatas.Caching`, `RedisKatas.Messaging`, and `RedisKatas.Advanced`
+- `RedisKatas.Lock`, `RedisKatas.DistributedLock`, and `RedisKatas.Reliability`
+- `RedisKatas.HighAvailability`, `RedisKatas.Cluster`, `RedisKatas.Observability`, and `RedisKatas.Capstone`
 - `RedisKatas.Playground` for live website-backed demo execution
 
 The application starts a named Redix connection at `RedisKatas.Redis` using
