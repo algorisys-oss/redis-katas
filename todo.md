@@ -32,6 +32,11 @@
 - [x] Replace the default frontend starter with a project-specific landing page
 - [x] Render kata Markdown files inside the SolidJS frontend
 - [x] Add frontend navigation for browsing multiple katas
+- [x] Add a cleaner landing page focused on course information
+- [x] Add SPA-style per-kata views instead of a single long page
+- [x] Add a live playground panel for each kata
+- [x] Add a collapsible sidebar for the kata list
+- [x] Add resizable and maximizable workspace sections
 - [x] Verify the frontend with `npm run build`
 
 ### Learning content
@@ -87,9 +92,9 @@
 
 - [x] Add support for rendering more kata files in the SolidJS app
 - [x] Add a full exercise index and navigation state
-- [ ] Add frontend routing for direct kata links
+- [x] Add frontend routing for direct kata links
 - [ ] Improve markdown rendering coverage beyond the current basic parser
-- [ ] Add syntax highlighting or richer code block presentation
+- [x] Add syntax highlighting or richer code block presentation
 - [ ] Add frontend views for agenda and progress tracking
 
 ### Developer workflow
