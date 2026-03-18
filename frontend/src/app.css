@@ -271,6 +271,34 @@
   cursor: pointer;
 }
 
+.shell-icon-button {
+  width: 2.9rem;
+  height: 2.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  background: rgba(255, 255, 255, 0.78);
+  color: #1c1917;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.shell-icon-button:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(28, 25, 23, 0.24);
+  transform: translateY(-1px);
+}
+
+.shell-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
 .action-link--primary,
 .shell-button {
   border: 1px solid rgba(28, 25, 23, 0.12);

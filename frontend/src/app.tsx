@@ -869,10 +869,14 @@ function App() {
                       </div>
                       <button
                         type="button"
-                        class="shell-button"
+                        class="shell-icon-button"
+                        title={maximizedPanel() === 'description' ? 'Restore panel' : 'Maximize panel'}
+                        aria-label={
+                          maximizedPanel() === 'description' ? 'Restore description panel' : 'Maximize description panel'
+                        }
                         onClick={() => toggleMaximize('description')}
                       >
-                        {maximizedPanel() === 'description' ? 'Restore' : 'Maximize'}
+                        <PanelSizeIcon expanded={maximizedPanel() === 'description'} />
                       </button>
                     </div>
                     <div class="surface-panel__body surface-panel__body--scroll">
@@ -910,10 +914,14 @@ function App() {
                         </button>
                         <button
                           type="button"
-                          class="shell-button"
+                          class="shell-icon-button"
+                          title={maximizedPanel() === 'playground' ? 'Restore panel' : 'Maximize panel'}
+                          aria-label={
+                            maximizedPanel() === 'playground' ? 'Restore playground panel' : 'Maximize playground panel'
+                          }
                           onClick={() => toggleMaximize('playground')}
                         >
-                          {maximizedPanel() === 'playground' ? 'Restore' : 'Maximize'}
+                          <PanelSizeIcon expanded={maximizedPanel() === 'playground'} />
                         </button>
                       </div>
                     </div>
@@ -1039,6 +1047,36 @@ function App() {
         }}
       </Show>
     </div>
+  )
+}
+
+type PanelSizeIconProps = {
+  expanded: boolean
+}
+
+function PanelSizeIcon(props: PanelSizeIconProps) {
+  return props.expanded ? (
+    <svg viewBox="0 0 20 20" aria-hidden="true" class="shell-icon">
+      <path
+        d="M7 3H3v4M13 3h4v4M17 13v4h-4M7 17H3v-4"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.8"
+      />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 20 20" aria-hidden="true" class="shell-icon">
+      <path
+        d="M8 3H3v5M12 3h5v5M17 12v5h-5M8 17H3v-5"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.8"
+      />
+    </svg>
   )
 }
 
