@@ -2,37 +2,44 @@
 
 ## Objective
 
-Explore powerful Redis features beyond the most common commands.
+Explore features that unlock performance or specialized use cases.
+
+## Prerequisites
+
+- you understand the core Redis data structures
+- you are comfortable reading command documentation
 
 ## Technical explanation
 
 This kata should cover:
 
-- pipelines
-- HyperLogLog
-- bitmaps and bitfields
+- pipelines for reducing round-trips
+- HyperLogLog for approximate cardinality
+- bitmaps and bitfields for dense state tracking
 - geospatial commands
-- performance-oriented patterns
+- choosing exact versus approximate techniques
 
 ## Live coding
 
-Create focused examples that:
+Create a `RedisKatas.Advanced` module with focused examples:
 
-1. batch commands with pipelines
-2. estimate cardinality
-3. track flags with bitmaps
-4. query location-aware data
+1. pipeline several commands
+2. estimate unique visitors with HyperLogLog
+3. track daily flags in a bitmap
+4. store and query nearby locations
 
 ## Validation
 
-- each feature demonstrates a real use case
-- tradeoffs are explained
-- observed output matches expectations
+- each feature has a concrete example
+- results match the expected command behavior
+- the tradeoffs are documented in the kata notes
+
+## Failure modes and tradeoffs
+
+- approximate structures are not exact
+- compact representations can be harder to debug
+- batching helps latency but does not replace good modeling
 
 ## Stretch goal
 
-Add a comparison of exact versus approximate counting behavior.
-
-## Notes
-
-Status: placeholder kata to be expanded.
+Measure the difference between pipelined and non-pipelined command execution.

@@ -2,36 +2,44 @@
 
 ## Objective
 
-Use Redis as a cache with clear invalidation and consistency boundaries.
+Use Redis as a cache while keeping the source of truth clear.
+
+## Prerequisites
+
+- you understand TTLs
+- PostgreSQL is available when needed
 
 ## Technical explanation
 
 This kata should cover:
 
 - cache-aside
-- write-through discussion
-- stale data and invalidation
-- TTL selection
-- Redis in front of PostgreSQL
+- write-through as a comparison point
+- invalidation and stale data
+- choosing TTLs
+- why a cache is not the same thing as durable storage
 
 ## Live coding
 
-Add caching to a read-heavy feature that:
+Create a `RedisKatas.Caching` module that:
 
-1. reads from PostgreSQL on cache miss
-2. stores the result in Redis
-3. refreshes or invalidates on update
+1. reads from Redis first
+2. falls back to PostgreSQL or a stubbed data source
+3. writes the result into Redis on cache miss
+4. invalidates or refreshes on update
 
 ## Validation
 
-- cache hits and misses are observable
-- stale data behavior is understood
-- the source of truth remains clear
+- cache hits and misses are easy to observe
+- stale data behavior is demonstrated explicitly
+- tests prove that the source of truth remains authoritative
+
+## Failure modes and tradeoffs
+
+- stale reads are part of the design problem
+- TTLs that are too long or too short both hurt
+- invalidation logic is often where bugs hide
 
 ## Stretch goal
 
-Measure the difference between cached and uncached reads.
-
-## Notes
-
-Status: placeholder kata to be expanded.
+Add instrumentation to count cache hits, misses, and refreshes.

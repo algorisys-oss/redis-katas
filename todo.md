@@ -39,6 +39,7 @@
 - [x] Create the first kata in `exercises/01-fundamentals.md`
 - [x] Create placeholder kata files for the remaining curriculum
 - [x] Add a consistent kata template for every exercise section
+- [x] Expand the remaining kata files into complete exercise specs
 
 ## Remaining scope
 
@@ -110,6 +111,7 @@
 ## Suggested build order
 
 - [x] Fill out the remaining kata Markdown placeholders
+- [x] Expand the remaining kata files into teachable exercises
 - [x] Implement and test the Elixir fundamentals kata
 - [ ] Expand the frontend to browse multiple katas
 - [ ] Add the next Redis curriculum katas in order

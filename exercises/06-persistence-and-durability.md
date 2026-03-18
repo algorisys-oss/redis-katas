@@ -2,36 +2,44 @@
 
 ## Objective
 
-Understand how Redis durability works beyond pure in-memory behavior.
+Learn what survives a restart in Redis and what configuration choices change that behavior.
+
+## Prerequisites
+
+- Redis is running in Docker
+- you can inspect the Redis configuration
 
 ## Technical explanation
 
 This kata should cover:
 
+- the difference between in-memory behavior and persisted state
 - RDB snapshots
 - AOF
-- restart and recovery behavior
-- persistence tradeoffs
-- durability expectations in practice
+- performance and durability tradeoffs
+- what guarantees Redis does and does not make
 
 ## Live coding
 
-Inspect and test:
+Create a `RedisKatas.Persistence` module or script set that:
 
-1. persistence settings
-2. write behavior under restart
-3. the difference between persistence strategies
+1. writes sample data
+2. inspects persistence settings
+3. restarts Redis
+4. checks what data remains
 
 ## Validation
 
-- saved data survives according to the configured persistence mode
-- tradeoffs are visible and explained
-- restart behavior is documented
+- the persistence mode is visible from commands or configuration
+- restart behavior is recorded clearly
+- the exercise explains why the observed result happened
+
+## Failure modes and tradeoffs
+
+- stronger durability often costs more write overhead
+- snapshots may lose recent writes
+- not every tutorial environment matches production persistence settings
 
 ## Stretch goal
 
-Compare persistence behavior under different Redis configurations in Docker.
-
-## Notes
-
-Status: placeholder kata to be expanded.
+Run the same data flow under different Redis persistence options and compare outcomes.

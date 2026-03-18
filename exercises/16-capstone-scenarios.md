@@ -2,37 +2,51 @@
 
 ## Objective
 
-Combine multiple Redis concepts into realistic end-to-end exercises.
+Combine multiple Redis techniques into realistic, production-shaped exercises.
+
+## Prerequisites
+
+- you completed the earlier data structure, concurrency, and failure katas
+- you are ready to combine multiple tradeoffs in one design
 
 ## Technical explanation
 
-This kata should cover capstones such as:
+This kata should bring together topics such as:
 
-- a job queue with retries
-- a real-time leaderboard
-- a cache plus database consistency workflow
-- a distributed lock protected workflow
-- a rate limiter with observability
+- queues or streams
+- caching
+- locking
+- retries and idempotency
+- observability
 
 ## Live coding
 
-Implement at least one capstone that brings together:
+Implement at least one capstone, such as:
 
-1. multiple Redis data structures
-2. failure handling
-3. tests or runtime verification
-4. operational tradeoff notes
+1. a job queue with retries
+2. a leaderboard with live updates
+3. a cache-plus-database consistency workflow
+4. a distributed lock protected operation
+
+For each capstone, include:
+
+- the Redis structures used
+- the Elixir modules involved
+- the expected failure modes
+- a validation or test strategy
 
 ## Validation
 
-- the capstone exercises feel production-shaped
-- multiple concepts work together coherently
-- correctness and operational caveats are both covered
+- the capstone uses multiple Redis ideas coherently
+- the exercise includes both happy path and failure analysis
+- the implementation is testable or directly observable
+
+## Failure modes and tradeoffs
+
+- realistic systems combine failure modes from multiple simpler katas
+- correctness and operational simplicity often compete
+- documentation matters as much as code at this stage
 
 ## Stretch goal
 
-Add a second capstone using a different Redis feature mix.
-
-## Notes
-
-Status: placeholder kata to be expanded.
+Implement a second capstone that emphasizes a different Redis feature set.

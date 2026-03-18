@@ -2,37 +2,50 @@
 
 ## Objective
 
-Learn how to model application data intentionally with Redis.
+Model application data intentionally in Redis using predictable keys and access patterns.
+
+## Prerequisites
+
+- you understand the core Redis data structures
+- you can set and retrieve data from Elixir
 
 ## Technical explanation
 
-This kata should cover:
+Redis modeling is driven by access patterns. This kata should teach:
 
-- key naming strategy
-- denormalization
-- TTL-aware modeling
-- secondary indexes with sets or sorted sets
-- modeling tradeoffs versus relational storage
+- naming keys consistently
+- grouping related keys logically
+- denormalizing for speed
+- building secondary indexes with sets and sorted sets
+- using TTLs as part of the model when data is naturally temporary
 
 ## Live coding
 
-Model a small feature such as:
+Create a `RedisKatas.Modeling` module for one small feature, such as sessions, carts, or a leaderboard. Include:
 
-1. user sessions
-2. shopping carts
-3. a leaderboard
-4. expiring temporary data
+1. a key naming convention
+2. a primary record representation
+3. at least one supporting index
+4. one read path and one write path
+
+Example session model:
+
+- `session:<id>` hash for session fields
+- `user-sessions:<user-id>` set for lookups
+- TTL on the session record
 
 ## Validation
 
-- keys are predictable and discoverable
-- lookups stay efficient
-- the model supports the required read and write paths
+- keys are easy to inspect and reason about
+- the read path does not require ad hoc scans
+- updates keep related structures in sync
+
+## Failure modes and tradeoffs
+
+- denormalization makes reads easier but updates more complex
+- TTL-based models need a cleanup strategy for secondary indexes
+- key naming must stay stable across exercises
 
 ## Stretch goal
 
-Compare the Redis model with a PostgreSQL representation of the same feature.
-
-## Notes
-
-Status: placeholder kata to be expanded.
+Document how the same feature would look in PostgreSQL and where the Redis model is simpler or harder.

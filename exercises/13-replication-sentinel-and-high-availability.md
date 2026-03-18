@@ -2,36 +2,44 @@
 
 ## Objective
 
-Explore how Redis behaves in replicated and failover-capable deployments.
+Introduce Redis topologies used for replication and failover.
+
+## Prerequisites
+
+- you understand single-node Redis behavior
+- you can run multiple Redis services in Docker
 
 ## Technical explanation
 
 This kata should cover:
 
 - master-replica replication
-- failover concepts
-- Sentinel basics
-- client behavior during topology changes
-- operational caveats
+- replica lag and read consistency
+- Sentinel responsibilities
+- failover behavior
+- application impact during role changes
 
 ## Live coding
 
-Run a Docker-based setup that:
+Create a Docker-based scenario that:
 
-1. replicates data to a follower
-2. simulates failover
-3. observes client behavior before and after the change
+1. starts a primary and replica
+2. verifies replication
+3. simulates or observes failover
+4. records how the client reacts
 
 ## Validation
 
-- replication is visible
-- failover behavior is captured
-- application impact is documented
+- replication is visible through commands or observed reads
+- failover steps are documented clearly
+- the exercise explains what clients must do during topology changes
+
+## Failure modes and tradeoffs
+
+- replicas can lag
+- failover changes availability and consistency behavior
+- client libraries need topology awareness
 
 ## Stretch goal
 
-Add a small client retry strategy around failover transitions.
-
-## Notes
-
-Status: placeholder kata to be expanded.
+Add a client reconnect strategy and document its limits.

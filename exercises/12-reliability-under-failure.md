@@ -2,36 +2,44 @@
 
 ## Objective
 
-Make retries, crashes, and network failures part of the learning flow.
+Make failure handling a first-class part of the Redis learning path.
+
+## Prerequisites
+
+- you understand retries and stateful workflows
+- you are comfortable simulating failure conditions
 
 ## Technical explanation
 
 This kata should cover:
 
 - process crashes
-- network partitions
-- retry behavior
+- network interruptions
+- retries
 - idempotency
-- the myth of exactly-once delivery
+- duplicate work and recovery behavior
 
 ## Live coding
 
-Simulate failures in a small workflow and observe:
+Create a `RedisKatas.Reliability` exercise that:
 
-1. retries
-2. duplicate work
-3. recovery paths
+1. starts a workflow
+2. fails partway through
+3. retries safely or demonstrates why it cannot
+4. records what state must be checked before retrying
 
 ## Validation
 
-- failure cases are reproduced intentionally
-- the workflow remains understandable under error
-- mitigations are captured in code or tests
+- failures are simulated intentionally
+- retry behavior is observable
+- the exercise teaches when idempotency keys are necessary
+
+## Failure modes and tradeoffs
+
+- retries can make side effects worse without safeguards
+- exactly-once thinking often hides real system behavior
+- failure testing needs to be deliberate, not accidental
 
 ## Stretch goal
 
-Add an idempotency key strategy to reduce duplicate side effects.
-
-## Notes
-
-Status: placeholder kata to be expanded.
+Add an idempotency-key flow and show how it reduces duplicate work.

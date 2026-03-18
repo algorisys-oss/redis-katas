@@ -2,36 +2,48 @@
 
 ## Objective
 
-Move multi-step logic into Redis atomically with Lua scripts.
+Move multi-step logic into Redis so a workflow runs atomically on the server side.
+
+## Prerequisites
+
+- you understand why multi-command flows can race
+- you are comfortable with the transactions kata
 
 ## Technical explanation
 
-This kata should cover:
+This kata should explain:
 
-- why Lua can help
-- atomic script execution
-- parameter passing
-- readability and maintenance tradeoffs
-- when scripts are a better fit than transactions
+- how Redis executes Lua scripts atomically
+- when scripts are simpler than repeated round-trips
+- how keys and arguments are passed into a script
+- why scripts are powerful but must stay understandable
 
 ## Live coding
 
-Implement a script such as:
+Create a `RedisKatas.Lua` module with at least one complete script, such as:
 
 1. a rate limiter
-2. a stock decrement operation
+2. a stock decrement workflow
 3. a guarded state transition
+
+For a rate limiter example:
+
+- increment a counter
+- apply a TTL on first use
+- reject requests after the limit is reached
 
 ## Validation
 
-- the script produces the expected state changes
-- the workflow is atomic
-- tests cover success and failure paths
+- one script call performs the whole operation
+- race conditions disappear for the covered workflow
+- tests cover success, rejection, and TTL behavior
+
+## Failure modes and tradeoffs
+
+- scripts can become hard to maintain if they grow too large
+- debugging is harder than plain Elixir logic
+- server-side logic should stay focused and well documented
 
 ## Stretch goal
 
-Benchmark the script against an equivalent multi-command approach.
-
-## Notes
-
-Status: placeholder kata to be expanded.
+Benchmark the Lua implementation against a multi-command client implementation.
