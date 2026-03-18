@@ -773,10 +773,12 @@ function App() {
                   </button>
                   <button
                     type="button"
-                    class="shell-button"
+                    class="shell-icon-button"
+                    title={sidebarCollapsed() ? 'Open sidebar' : 'Collapse sidebar'}
+                    aria-label={sidebarCollapsed() ? 'Open sidebar' : 'Collapse sidebar'}
                     onClick={() => setSidebarCollapsed((current) => !current)}
                   >
-                    {sidebarCollapsed() ? 'Open list' : 'Collapse'}
+                    <BurgerIcon expanded={!sidebarCollapsed()} />
                   </button>
                 </div>
 
@@ -838,10 +840,12 @@ function App() {
                   <div class="kata-shell__actions">
                     <button
                       type="button"
-                      class="shell-button"
+                      class="shell-icon-button"
+                      title={sidebarCollapsed() ? 'Show sidebar' : 'Hide sidebar'}
+                      aria-label={sidebarCollapsed() ? 'Show sidebar' : 'Hide sidebar'}
                       onClick={() => setSidebarCollapsed((current) => !current)}
                     >
-                      {sidebarCollapsed() ? 'Show sidebar' : 'Hide sidebar'}
+                      <BurgerIcon expanded={!sidebarCollapsed()} />
                     </button>
                     <a class="shell-button shell-button--link" href={exercise.path}>
                       Markdown source
@@ -1076,6 +1080,34 @@ function PanelSizeIcon(props: PanelSizeIconProps) {
         stroke-linejoin="round"
         stroke-width="1.8"
       />
+    </svg>
+  )
+}
+
+type BurgerIconProps = {
+  expanded: boolean
+}
+
+function BurgerIcon(props: BurgerIconProps) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" class="shell-icon">
+      <path
+        d="M4 6H16M4 10H16M4 14H16"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="1.8"
+      />
+      <Show when={props.expanded}>
+        <path
+          d="M15.5 4.5L4.5 15.5M4.5 4.5L15.5 15.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1.8"
+          opacity="0.18"
+        />
+      </Show>
     </svg>
   )
 }
