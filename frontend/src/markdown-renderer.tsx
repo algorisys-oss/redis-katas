@@ -1,11 +1,12 @@
 import { For, type JSX } from 'solid-js'
 
 type Block =
-  | { type: 'heading'; level: 1 | 2; text: string }
+  | { type: 'heading'; level: 1 | 2 | 3; text: string }
   | { type: 'paragraph'; text: string }
   | { type: 'unordered-list'; items: string[] }
   | { type: 'ordered-list'; items: string[] }
   | { type: 'code'; language: string; code: string }
+  | { type: 'table'; headers: string[]; rows: string[][] }
 
 function parseMarkdown(markdown: string): Block[] {
   const lines = markdown.split('\n')
@@ -46,9 +47,37 @@ function parseMarkdown(markdown: string): Block[] {
       continue
     }
 
+    if (trimmed.startsWith('### ')) {
+      blocks.push({ type: 'heading', level: 3, text: trimmed.slice(4).trim() })
+      index += 1
+      continue
+    }
+
     if (trimmed.startsWith('## ')) {
       blocks.push({ type: 'heading', level: 2, text: trimmed.slice(3).trim() })
       index += 1
+      continue
+    }
+
+    if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+      const tableLines: string[] = []
+
+      while (index < lines.length && lines[index].trim().startsWith('|') && lines[index].trim().endsWith('|')) {
+        tableLines.push(lines[index].trim())
+        index += 1
+      }
+
+      if (tableLines.length >= 2) {
+        const parseCells = (line: string) =>
+          line.slice(1, -1).split('|').map((cell) => cell.trim())
+
+        const headers = parseCells(tableLines[0])
+        const isSeparator = (line: string) => /^\|[\s\-:|]+\|$/.test(line)
+        const dataStart = isSeparator(tableLines[1]) ? 2 : 1
+        const rows = tableLines.slice(dataStart).map(parseCells)
+
+        blocks.push({ type: 'table', headers, rows })
+      }
       continue
     }
 
@@ -85,9 +114,11 @@ function parseMarkdown(markdown: string): Block[] {
         !current ||
         current.startsWith('# ') ||
         current.startsWith('## ') ||
+        current.startsWith('### ') ||
         current.startsWith('- ') ||
         /^\d+\.\s/.test(current) ||
-        current.startsWith('```')
+        current.startsWith('```') ||
+        (current.startsWith('|') && current.endsWith('|'))
       ) {
         break
       }
@@ -106,17 +137,27 @@ function parseMarkdown(markdown: string): Block[] {
 }
 
 function renderInline(text: string): JSX.Element[] {
-  const parts = text.split(/(`[^`]+`)/g).filter(Boolean)
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean)
 
-  return parts.map((part, index) =>
-    part.startsWith('`') && part.endsWith('`') ? (
-      <code class="markdown-inline-code" data-part={index}>
-        {part.slice(1, -1)}
-      </code>
-    ) : (
-      <span data-part={index}>{part}</span>
-    ),
-  )
+  return parts.map((part, index) => {
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code class="markdown-inline-code" data-part={index}>
+          {part.slice(1, -1)}
+        </code>
+      )
+    }
+
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong class="markdown-bold" data-part={index}>
+          {part.slice(2, -2)}
+        </strong>
+      )
+    }
+
+    return <span data-part={index}>{part}</span>
+  })
 }
 
 type MarkdownRendererProps = {
@@ -134,8 +175,10 @@ function MarkdownRenderer(props: MarkdownRendererProps) {
             case 'heading':
               return block.level === 1 ? (
                 <h1 class="markdown-h1">{block.text}</h1>
-              ) : (
+              ) : block.level === 2 ? (
                 <h2 class="markdown-h2">{block.text}</h2>
+              ) : (
+                <h3 class="markdown-h3">{block.text}</h3>
               )
             case 'paragraph':
               return <p class="markdown-paragraph">{renderInline(block.text)}</p>
@@ -162,6 +205,31 @@ function MarkdownRenderer(props: MarkdownRendererProps) {
                   <pre>
                     <code>{block.code}</code>
                   </pre>
+                </div>
+              )
+            case 'table':
+              return (
+                <div class="markdown-table-wrap">
+                  <table class="markdown-table">
+                    <thead>
+                      <tr>
+                        <For each={block.headers}>
+                          {(header) => <th>{renderInline(header)}</th>}
+                        </For>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <For each={block.rows}>
+                        {(row) => (
+                          <tr>
+                            <For each={row}>
+                              {(cell) => <td>{renderInline(cell)}</td>}
+                            </For>
+                          </tr>
+                        )}
+                      </For>
+                    </tbody>
+                  </table>
                 </div>
               )
           }
