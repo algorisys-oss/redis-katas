@@ -877,6 +877,7 @@ function App() {
                                   type="button"
                                   class="sidebar-item"
                                   classList={{ 'sidebar-item--active': item.id === exercise.id }}
+                                  aria-current={item.id === exercise.id ? 'page' : undefined}
                                   onClick={() => openExercise(item.slug)}
                                 >
                                   <span class="sidebar-item__id">{item.id}</span>
