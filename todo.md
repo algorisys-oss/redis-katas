@@ -22,7 +22,11 @@
 - [x] Scaffold the Elixir backend in `elixir/redis-katas`
 - [x] Add a basic Redis client setup with Redix
 - [x] Implement the Elixir code for the fundamentals kata
+- [x] Implement the Elixir code for the data structures kata
+- [x] Implement the Elixir code for the modeling kata
 - [x] Add tests for the fundamentals operations
+- [x] Add tests for the data structures kata
+- [x] Add tests for the modeling kata
 - [x] Verify the initial Elixir backend with `mix test`
 
 ### Frontend
@@ -84,8 +88,8 @@
 
 - [x] Add a backend API for real playground execution
 - [ ] Add shared Elixir helpers for connecting to Redis across exercises
-- [ ] Add Elixir modules for each implemented kata
-- [ ] Add Elixir tests for each implemented kata
+- [ ] Add Elixir modules for each remaining implemented kata
+- [ ] Add Elixir tests for each remaining implemented kata
 - [ ] Add PostgreSQL-backed exercises where comparison helps
 - [ ] Decide the structure for future backends beyond Elixir
 - [ ] Add the next backend implementation when ready

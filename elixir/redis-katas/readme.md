@@ -28,6 +28,12 @@ RedisKatas.Fundamentals.incr("visits")
 RedisKatas.Fundamentals.set_with_ttl("flash", "soon-gone", 5)
 ```
 
+The backend also includes:
+
+- `RedisKatas.DataStructures` for lists, sets, sorted sets, and hashes
+- `RedisKatas.Modeling` for a simple session-oriented Redis model
+- `RedisKatas.Playground` for live website-backed demo execution
+
 The application starts a named Redix connection at `RedisKatas.Redis` using
 `REDIS_URL`, defaulting to `redis://localhost:6379/0`.
 
