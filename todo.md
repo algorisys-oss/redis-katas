@@ -35,13 +35,13 @@
 ### Learning content
 
 - [x] Create the first kata in `exercises/01-fundamentals.md`
+- [x] Create placeholder kata files for the remaining curriculum
+- [x] Add a consistent kata template for every exercise section
 
 ## Remaining scope
 
 ### Content system
 
-- [ ] Create placeholder kata files for the remaining curriculum
-- [ ] Add a consistent kata template for every exercise section
 - [ ] Add cross-links between agenda, todo, and kata content
 - [ ] Add shared authoring guidance for future kata files
 
@@ -84,8 +84,8 @@
 
 ### Frontend growth
 
-- [ ] Add support for rendering more kata files in the SolidJS app
-- [ ] Add a full exercise index and navigation state
+- [x] Add support for rendering more kata files in the SolidJS app
+- [x] Add a full exercise index and navigation state
 - [ ] Add frontend routing for direct kata links
 - [ ] Improve markdown rendering coverage beyond the current basic parser
 - [ ] Add syntax highlighting or richer code block presentation
@@ -109,7 +109,7 @@
 
 ## Suggested build order
 
-- [ ] Fill out the remaining kata Markdown placeholders
+- [x] Fill out the remaining kata Markdown placeholders
 - [ ] Implement and test the Elixir fundamentals kata
 - [ ] Expand the frontend to browse multiple katas
 - [ ] Add the next Redis curriculum katas in order
