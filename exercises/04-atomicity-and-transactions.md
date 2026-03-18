@@ -19,6 +19,27 @@ This kata explains:
 - how `WATCH` enables optimistic locking by aborting a transaction when a watched key changes
 - when retries are part of the design, not a bug
 
+### Transaction commands
+
+- `MULTI` — start a transaction block; subsequent commands are queued, not executed
+- `EXEC` — execute all queued commands atomically; returns an array of results, or `nil` if a watched key changed
+- `DISCARD` — abort the transaction and discard all queued commands without executing them
+- `WATCH key [key ...]` — mark keys for optimistic locking; if any watched key is modified by another client before `EXEC`, the transaction is aborted (returns `nil`)
+- `UNWATCH` — cancel all `WATCH` monitors
+
+### The WATCH/MULTI/EXEC pattern
+
+```
+WATCH inventory:item-1
+val = GET inventory:item-1
+MULTI
+SET inventory:item-1 (val - 1)
+EXEC
+# => returns results if no conflict, or nil if another client modified the key
+```
+
+If `EXEC` returns `nil`, the caller must retry the entire `WATCH`/read/`MULTI`/`EXEC` cycle.
+
 ## Live coding
 
 The `RedisKatas.Atomicity` module demonstrates both the problem and the solution. Use the live playground demos:
@@ -41,10 +62,11 @@ RedisKatas.Atomicity.watch_conflict_demo("inventory:item-1")
 
 ## Failure modes and tradeoffs
 
-- optimistic locking can fail under contention and require retries
+- optimistic locking can fail under contention and require retries; high-contention keys may need a different approach
+- `MULTI`/`EXEC` does not support rollback; if one command in the batch fails (e.g., wrong type), the others still execute — use `DISCARD` to abort before `EXEC` if you detect a problem while queueing
 - transactions do not magically solve poor data models
-- complex workflows may be cleaner in Lua (see Exercise 05)
-- `MULTI`/`EXEC` does not support rollback; if one command in the batch fails, the others still execute
+- you cannot read results inside a `MULTI` block; all commands are queued and results are returned only after `EXEC`
+- complex workflows with conditional logic may be cleaner in Lua (see Exercise 05) since Lua scripts can read intermediate values
 
 ## Stretch goal
 

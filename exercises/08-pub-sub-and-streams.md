@@ -11,13 +11,48 @@ Compare transient messaging with replayable event processing in Redis.
 
 ## Technical explanation
 
-This kata covers:
+This kata covers two messaging models with fundamentally different delivery guarantees.
 
-- **Pub/Sub** — ephemeral delivery where messages are only seen by subscribers connected at publish time
-- **Streams** — durable, append-only event logs with auto-generated IDs (since Redis 5)
-- **consumer groups** — allow multiple consumers to divide work on a stream, each processing different entries
-- **acknowledgements** — `XACK` marks entries as processed so they are not re-delivered
-- when to choose one model over the other
+### Pub/Sub
+
+Ephemeral delivery where messages are only seen by subscribers connected at publish time:
+
+- `SUBSCRIBE channel [channel ...]` — listen for messages on one or more channels (blocks the connection)
+- `UNSUBSCRIBE [channel ...]` — stop listening
+- `PUBLISH channel message` — send a message to all current subscribers; returns the number of receivers
+- `PSUBSCRIBE pattern` — subscribe to channels matching a glob pattern (e.g., `feed:*`)
+
+A Pub/Sub connection is dedicated: once a client calls `SUBSCRIBE`, it can only receive messages and run `SUBSCRIBE`/`UNSUBSCRIBE`/`PING` on that connection.
+
+### Streams
+
+Durable, append-only event logs with auto-generated IDs (since Redis 5):
+
+- `XADD stream * field value [field value ...]` — append an entry; `*` auto-generates a timestamp-based ID
+- `XREAD [COUNT n] [BLOCK ms] STREAMS stream [stream ...] id [id ...]` — read entries after the given ID; use `0-0` to read from the start
+- `XRANGE stream start end [COUNT n]` — read entries in a range; use `-` and `+` for min/max
+- `XLEN stream` — return the number of entries in the stream
+- `XTRIM stream MAXLEN|MINID n` — trim the stream to prevent unbounded growth
+
+### Consumer groups
+
+Allow multiple consumers to divide work on a stream:
+
+- `XGROUP CREATE stream group-name id [MKSTREAM]` — create a consumer group starting at `id` (use `$` for new entries only, `0` for all)
+- `XREADGROUP GROUP group consumer [COUNT n] [BLOCK ms] STREAMS stream >` — read undelivered entries for this consumer; `>` means new entries only
+- `XACK stream group id [id ...]` — acknowledge entries as processed
+- `XPENDING stream group [start end count]` — list entries delivered but not yet acknowledged
+- `XCLAIM stream group consumer min-idle-time id [id ...]` — reassign stale entries to a different consumer
+
+### Choosing between Pub/Sub and Streams
+
+| | Pub/Sub | Streams |
+|-|---------|---------|
+| Durability | None (fire-and-forget) | Persistent until trimmed |
+| Delivery | Only to connected subscribers | Any consumer, any time |
+| Replay | No | Yes |
+| Consumer groups | No | Yes |
+| Use case | Live notifications, cache invalidation | Event sourcing, work queues, audit logs |
 
 ## Live coding
 
@@ -30,8 +65,13 @@ Available operations in `iex`:
 
 ```elixir
 RedisKatas.Messaging.publish_and_receive("feed:updates", "score changed")
+# => {:ok, %{published: 1, received: "score changed"}}
+
 RedisKatas.Messaging.append_event("events", ["type", "score-updated", "user", "42"])
+# => {:ok, "1710..."}  (auto-generated stream ID)
+
 RedisKatas.Messaging.read_events("events", "0-0")
+# => {:ok, [...entries...]}
 ```
 
 ## Validation
@@ -42,10 +82,11 @@ RedisKatas.Messaging.read_events("events", "0-0")
 
 ## Failure modes and tradeoffs
 
-- Pub/Sub is not durable: if no subscriber is listening, the message is lost
+- Pub/Sub is not durable: if no subscriber is listening, the message is lost forever
 - streams add coordination complexity but guarantee delivery with consumer groups
 - message ordering and retries must be reasoned about clearly
 - streams grow unbounded unless trimmed with `MAXLEN` or `MINID`
+- `XREADGROUP` with `>` only returns new entries; use `XPENDING` + `XCLAIM` to recover stale entries from crashed consumers
 
 ## Stretch goal
 

@@ -20,6 +20,26 @@ This kata covers:
 - `BGREWRITEAOF` — rewrites the AOF to compact it without blocking clients
 - what guarantees Redis does and does not make about data loss windows
 
+### Persistence commands
+
+- `SAVE` — synchronous RDB snapshot; blocks all clients until complete
+- `BGSAVE` — background RDB snapshot using a forked child process; non-blocking
+- `LASTSAVE` — returns the Unix timestamp of the last successful save
+- `BGREWRITEAOF` — triggers a background AOF rewrite to compact the file
+- `CONFIG GET appendonly` — check if AOF is enabled (`yes` or `no`)
+- `CONFIG GET save` — check the RDB save policy (e.g., `3600 1 300 100 60 10000` means save after 3600s if 1 key changed, after 300s if 100 keys changed, etc.)
+- `CONFIG SET appendonly yes` — enable AOF at runtime without restart
+- `CONFIG SET save ""` — disable RDB saves at runtime
+- `DBSIZE` — return the number of keys in the current database
+
+### appendfsync modes
+
+| Mode | Behavior | Data loss window |
+|------|----------|------------------|
+| `always` | fsync on every write | Minimal (only in-flight commands) |
+| `everysec` | fsync once per second | Up to 1 second of writes |
+| `no` | OS decides when to flush | Depends on OS, typically 30 seconds |
+
 ## Live coding
 
 The `RedisKatas.Persistence` module provides inspection and snapshot operations. Use the live playground demos:
@@ -31,13 +51,16 @@ Available operations in `iex`:
 
 ```elixir
 RedisKatas.Persistence.config()
+# => {:ok, %{appendonly: "no", save: "3600 1 300 100 60 10000"}}
+
 RedisKatas.Persistence.save_snapshot("test:key", "hello")
+# => {:ok, %{before: 1710..., after: 1710..., value: "hello"}}
 ```
 
 ## Validation
 
-- the persistence mode is visible from commands or configuration
-- restart behavior is recorded clearly
+- the persistence mode is visible from `CONFIG GET` output
+- restart behavior matches the configured persistence mode
 - the exercise explains why the observed result happened
 
 ## Failure modes and tradeoffs
@@ -45,9 +68,10 @@ RedisKatas.Persistence.save_snapshot("test:key", "hello")
 - stronger durability often costs more write overhead (`appendfsync always` forces an fsync on every write)
 - RDB snapshots may lose all writes since the last snapshot
 - `SAVE` blocks the server; always prefer `BGSAVE` in production
+- `BGSAVE` forks the process, which can cause latency spikes on large datasets due to copy-on-write memory
 - not every tutorial environment matches production persistence settings
 - hybrid mode (RDB+AOF) is the recommended default for Redis 4+
 
 ## Stretch goal
 
-Run the same data flow under different Redis persistence options and compare outcomes.
+Run the same data flow under different Redis persistence options and compare outcomes using `CONFIG SET`.

@@ -14,13 +14,62 @@ Learn the main Redis data structures and choose them based on behavior, not habi
 
 This kata introduces the most common Redis structures:
 
-- strings for simple values and counters
-- lists for queue-like operations with `LPUSH`, `RPUSH`, `LPOP`, `LRANGE`
-- sets for uniqueness with `SADD`, `SMEMBERS`, `SISMEMBER`
-- sorted sets for ranking and time-ordered work with `ZADD`, `ZRANGE`, `ZREVRANGE`
-- hashes for compact field storage with `HSET`, `HGET`, `HGETALL`
+### Strings
 
-Streams are another core data type (since Redis 5) covered in detail in Exercise 08. They are worth knowing about here: a stream is an append-only log where each entry has an auto-generated ID and a set of field-value pairs, making it ideal for event sourcing and message processing.
+Simple values and counters. Already covered in Exercise 01 with `SET`, `GET`, `INCR`, `DECR`.
+
+### Lists
+
+Ordered sequences ideal for queues and stacks:
+
+- `LPUSH key value [value ...]` — push to the head (left)
+- `RPUSH key value [value ...]` — push to the tail (right)
+- `LPOP key` — remove and return the head element
+- `RPOP key` — remove and return the tail element
+- `LRANGE key start stop` — return a range of elements (0-indexed; use `0 -1` for all)
+- `LLEN key` — return the length of the list
+
+Use `LPUSH` + `RPOP` for FIFO queues, or `LPUSH` + `LPOP` for LIFO stacks.
+
+### Sets
+
+Unordered collections with uniqueness guarantees:
+
+- `SADD key member [member ...]` — add one or more members; duplicates are ignored
+- `SMEMBERS key` — return all members (unordered)
+- `SISMEMBER key member` — check if a member exists (returns `1` or `0`)
+- `SCARD key` — return the number of members
+- `SREM key member [member ...]` — remove one or more members
+- `SUNION key [key ...]` — return the union of multiple sets
+- `SINTER key [key ...]` — return the intersection of multiple sets
+
+### Sorted sets
+
+Like sets, but each member has a floating-point score for ordering:
+
+- `ZADD key score member [score member ...]` — add members with scores
+- `ZRANGE key start stop` — return members sorted by score (ascending)
+- `ZREVRANGE key start stop` — return members sorted by score (descending)
+- `ZREVRANGE key start stop WITHSCORES` — include scores in the output (interleaved as `[member, score, ...]`)
+- `ZRANGEBYSCORE key min max` — return members with scores in a range
+- `ZCARD key` — return the number of members
+- `ZSCORE key member` — return the score of a specific member
+- `ZREM key member` — remove a member
+
+### Hashes
+
+Field-value maps stored under a single key, like a lightweight object:
+
+- `HSET key field value [field value ...]` — set one or more fields
+- `HGET key field` — get a single field value
+- `HGETALL key` — return all fields and values (interleaved as `[field, value, ...]`)
+- `HDEL key field [field ...]` — delete one or more fields
+- `HEXISTS key field` — check if a field exists
+- `HINCRBY key field increment` — atomically increment a numeric field
+
+### Streams (preview)
+
+Streams are another core data type (since Redis 5) covered in detail in Exercise 08. A stream is an append-only log where each entry has an auto-generated ID and field-value pairs, making it ideal for event sourcing and message processing. Key commands: `XADD`, `XREAD`, `XRANGE`, `XLEN`.
 
 The goal is not only to know the commands, but to understand what each structure makes easy and what each structure makes awkward.
 
@@ -30,30 +79,48 @@ The `RedisKatas.DataStructures` module exposes operations for each structure. Us
 
 1. **Queue with a list** — push jobs and read them back in order
 2. **Unique members with a set** — add duplicates and watch them collapse
-3. **Ranking with a sorted set** — attach scores and read the leaderboard
+3. **Ranking with a sorted set** — attach scores and read the leaderboard with `WITHSCORES`
 
 Each demo calls the Elixir backend, which executes the Redis commands and returns real output.
 
 Suggested mini-features to explore in `iex`:
 
-- a recent jobs queue using `RedisKatas.DataStructures.push_recent_job/2` and `list_jobs/1`
-- a unique tags set using `add_tag/2` and `list_tags/1`
-- a leaderboard using `record_score/3` and `top_scores/2`
-- a user profile hash using `profile_put/2` and `profile_get/2`
+```elixir
+# Lists (queue)
+RedisKatas.DataStructures.push_recent_job("jobs", "job-1")
+RedisKatas.DataStructures.push_recent_job("jobs", "job-2")
+RedisKatas.DataStructures.list_jobs("jobs")
+
+# Sets (unique tags)
+RedisKatas.DataStructures.add_tag("tags", "redis")
+RedisKatas.DataStructures.add_tag("tags", "redis")   # duplicate ignored
+RedisKatas.DataStructures.list_tags("tags")
+
+# Sorted sets (leaderboard)
+RedisKatas.DataStructures.record_score("leaderboard", "alice", 10)
+RedisKatas.DataStructures.record_score("leaderboard", "bob", 20)
+RedisKatas.DataStructures.top_scores("leaderboard", 5)
+
+# Hashes (profile)
+RedisKatas.DataStructures.profile_put("user:42", ["name", "Rajesh", "role", "student"])
+RedisKatas.DataStructures.profile_get("user:42", "name")
+RedisKatas.DataStructures.profile_all("user:42")
+```
 
 ## Validation
 
-- queues preserve order as expected
-- sets ignore duplicates
-- sorted sets return ranked items correctly
+- queues preserve insertion order as expected
+- sets ignore duplicates and `SCARD` reflects the true count
+- sorted sets return ranked items correctly; `WITHSCORES` interleaves scores with members
 - hashes store and retrieve named fields cleanly
 
 ## Failure modes and tradeoffs
 
-- lists are simple, but not ideal for ranking
-- sets give uniqueness, but not ordering
-- sorted sets are powerful, but scores need clear meaning
-- hashes are convenient, but do not replace relational joins
+- lists are simple but not ideal for ranking or random access by value
+- sets give uniqueness but not ordering; iteration order is not guaranteed
+- sorted sets are powerful but scores need clear meaning; ties are broken by lexicographic order
+- hashes are convenient but do not replace relational joins or nested structures
+- all structures share the same key namespace; a list and a hash cannot use the same key name
 
 ## Stretch goal
 

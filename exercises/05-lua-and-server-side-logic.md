@@ -19,13 +19,70 @@ This kata explains:
 - why scripts are powerful but must stay understandable
 - the difference between `EVAL` (inline scripts) and `EVALSHA` (cached by SHA)
 
+### EVAL syntax
+
+```
+EVAL "script" numkeys key [key ...] arg [arg ...]
+```
+
+- `numkeys` — how many of the following arguments are key names
+- `KEYS[1]`, `KEYS[2]`, ... — key names inside the Lua script (1-indexed)
+- `ARGV[1]`, `ARGV[2]`, ... — non-key arguments inside the script
+
+### Lua API inside Redis
+
+- `redis.call('COMMAND', ...)` — execute a Redis command; raises an error on failure
+- `redis.pcall('COMMAND', ...)` — like `redis.call` but returns errors instead of raising
+- `tonumber(value)` — convert a string to a number (Redis returns strings for most values)
+- Return values are automatically converted: Lua numbers become Redis integers, Lua strings become bulk strings, Lua tables become arrays
+
+### Rate limiter script
+
+This script increments a counter, sets a TTL on first use, and checks the limit atomically:
+
+```lua
+local current = redis.call('INCR', KEYS[1])
+if current == 1 then
+  redis.call('EXPIRE', KEYS[1], ARGV[2])
+end
+local ttl = redis.call('TTL', KEYS[1])
+local allowed = current <= tonumber(ARGV[1])
+return {allowed and 1 or 0, current, ttl}
+```
+
+Called as: `EVAL script 1 rate-limit:user-42 5 60` — key is `rate-limit:user-42`, limit is `5`, TTL is `60` seconds.
+
+### Stock decrement script
+
+Guards against negative stock and decrements atomically:
+
+```lua
+local stock = tonumber(redis.call('GET', KEYS[1]) or '0')
+local amount = tonumber(ARGV[1])
+if stock < amount then
+  return {'error', stock}
+end
+local remaining = stock - amount
+redis.call('SET', KEYS[1], remaining)
+return {'ok', remaining}
+```
+
+### Script caching
+
+- `EVALSHA sha1 numkeys key [key ...] arg [arg ...]` — run a previously cached script by its SHA1 hash
+- `SCRIPT LOAD "script"` — cache a script and return its SHA1 hash
+- `SCRIPT EXISTS sha1 [sha1 ...]` — check if scripts are cached
+- `SCRIPT FLUSH` — clear the script cache
+
 ### Redis Functions (Redis 7+)
 
-Redis 7 introduced the `FUNCTION` API as a managed alternative to `EVAL`. Functions are loaded once and stored server-side, making them easier to manage in production:
+Redis 7 introduced the `FUNCTION` API as a managed alternative to `EVAL`. Functions are loaded once and stored server-side, surviving restarts:
 
 ```
 FUNCTION LOAD "#!lua name=mylib\nredis.register_function('my_func', function(keys, args) ... end)"
 FCALL my_func 1 key1 arg1
+FUNCTION LIST
+FUNCTION DELETE mylib
 ```
 
 This kata uses `EVAL` for simplicity since it works on all Redis versions, but production deployments on Redis 7+ should prefer `FUNCTION` for better lifecycle management.
@@ -41,7 +98,13 @@ Available operations in `iex`:
 
 ```elixir
 RedisKatas.Lua.rate_limit("api:user-42", 5, 60)
+# => {:ok, [1, 1, 60]}  (allowed=1, count=1, ttl=60)
+
+RedisKatas.Lua.rate_limit("api:user-42", 5, 60)
+# => {:ok, [1, 2, 59]}  (allowed=1, count=2, ttl=59)
+
 RedisKatas.Lua.decrement_stock("inventory:item-1", 1)
+# => {:ok, ["ok", 4]}  or {:ok, ["error", 0]}
 ```
 
 ## Validation
@@ -53,8 +116,9 @@ RedisKatas.Lua.decrement_stock("inventory:item-1", 1)
 ## Failure modes and tradeoffs
 
 - scripts can become hard to maintain if they grow too large
-- debugging is harder than plain Elixir logic
-- long-running scripts block Redis for all other clients
+- debugging is harder than plain Elixir logic; use `redis.log()` inside scripts for visibility
+- long-running scripts block Redis for all other clients (Redis is single-threaded)
+- all keys accessed by a script should be declared in `KEYS` — this is required for cluster compatibility
 - server-side logic should stay focused and well documented
 
 ## Stretch goal

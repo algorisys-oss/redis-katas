@@ -19,19 +19,56 @@ This kata covers:
 - lease duration and expiration tradeoffs
 - the limits of a simple lock: it coordinates, it does not guarantee correctness
 
+### Acquiring a lock
+
+```
+SET lock:job-42 token-abc NX EX 10
+```
+
+- `NX` — only set if the key does not exist (atomic acquire)
+- `EX 10` — auto-expire after 10 seconds (prevents deadlock if the holder crashes)
+- Returns `"OK"` if acquired, `nil` if already held
+
+### Releasing a lock safely
+
+A naive `DEL lock:job-42` is dangerous: if the lock expired and another client acquired it, you would delete their lock. The safe pattern uses a Lua script that checks ownership:
+
+```lua
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('DEL', KEYS[1])
+end
+return 0
+```
+
+This compares the stored token with the caller's token atomically. It returns `1` if the lock was released, `0` if the token did not match.
+
+Called as: `EVAL script 1 lock:job-42 token-abc`
+
+### Why not just GET then DEL?
+
+Two separate commands (`GET` + `DEL`) create a race: between the `GET` and the `DEL`, the lock could expire and be re-acquired by another client. The Lua script runs atomically, eliminating this window.
+
 ## Live coding
 
 The `RedisKatas.Lock` module implements acquire and release with token validation. Use the live playground demos:
 
 1. **Acquire a lock** — `SET NX EX` with a unique token and inspect the TTL
-2. **Safe unlock** — a Lua script checks the token before deleting the key
+2. **Safe unlock** — the Lua script checks the token before deleting the key
 
 Available operations in `iex`:
 
 ```elixir
 RedisKatas.Lock.acquire("lock:job-42", "token-abc", 10)
-RedisKatas.Lock.release("lock:job-42", "token-abc")
+# => {:ok, "OK"}
+
 RedisKatas.Lock.ttl("lock:job-42")
+# => {:ok, 10}
+
+RedisKatas.Lock.release("lock:job-42", "token-abc")
+# => {:ok, 1}  (released)
+
+RedisKatas.Lock.release("lock:job-42", "wrong-token")
+# => {:ok, 0}  (not released, token mismatch)
 ```
 
 ## Validation
@@ -45,7 +82,8 @@ RedisKatas.Lock.ttl("lock:job-42")
 - a lease can expire while work is still running, allowing a second client to acquire the lock
 - process pauses (GC, scheduling) can create false confidence about lock ownership
 - a lock is coordination, not proof of correctness; the protected resource must tolerate occasional double-execution
+- clock drift does not affect single-node locks but matters in distributed scenarios (see Exercise 11)
 
 ## Stretch goal
 
-Add lock renewal and discuss the new failure cases it introduces (renewal failure while holding the lock).
+Add lock renewal (`EXPIRE` or `PEXPIRE` to extend the lease) and discuss the new failure cases it introduces (renewal failure while holding the lock, renewal arriving after expiry).

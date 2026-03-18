@@ -20,9 +20,38 @@ Redis modeling is driven by access patterns. This kata teaches:
 - using TTLs as part of the model when data is naturally temporary
 - discovering keys safely with `SCAN` instead of `KEYS`
 
+### Key commands used
+
+- `HSET key field value [field value ...]` — store session fields
+- `HGETALL key` — read all fields back
+- `SADD key member` — add a session ID to a user's index set
+- `SMEMBERS key` — list all session IDs for a user
+- `SREM key member` — remove a session ID from the index when deleting
+- `EXPIRE key seconds` — set a TTL on the session hash
+- `TTL key` — inspect remaining time to live
+- `DEL key` — delete a session hash
+
+### Modeling pattern: session with secondary index
+
+The write path performs three operations:
+
+1. `HSET session:<id> user_id 42 status active` — store the session record
+2. `SADD user-sessions:<user_id> session:<id>` — index the session under the user
+3. `EXPIRE session:<id> 3600` — auto-expire the session
+
+The read path:
+
+- By session: `HGETALL session:<id>`
+- By user: `SMEMBERS user-sessions:<user_id>` then `HGETALL` each
+
+The delete path must clean up both structures:
+
+1. `DEL session:<id>` — remove the hash
+2. `SREM user-sessions:<user_id> session:<id>` — remove from the index
+
 ## Live coding
 
-The `RedisKatas.Modeling` module implements a session model with secondary indexes. Use the live playground demos to run each scenario against the backend:
+The `RedisKatas.Modeling` module implements this pattern. Use the live playground demos:
 
 1. **Session model** — store a session hash, index it by user, and set a TTL
 2. **Cart lookup** — model a shopping cart as a hash keyed by user
@@ -37,22 +66,16 @@ RedisKatas.Modeling.session_ttl("abc")
 RedisKatas.Modeling.delete_session("abc", "42")
 ```
 
-Key naming convention used:
-
-- `session:<id>` hash for session fields
-- `user-sessions:<user-id>` set for lookups
-- TTL on the session record
-
 ## Validation
 
 - keys are easy to inspect and reason about
 - the read path does not require ad hoc scans
-- updates keep related structures in sync
+- updates keep related structures in sync (`DEL` + `SREM` together)
 
 ## Failure modes and tradeoffs
 
-- denormalization makes reads easier but updates more complex
-- TTL-based models need a cleanup strategy for secondary indexes; when a session hash expires, its entry in the `user-sessions` set becomes stale
+- denormalization makes reads easier but updates more complex — deleting a session requires both `DEL` and `SREM`
+- TTL-based models need a cleanup strategy for secondary indexes; when a session hash expires, its entry in the `user-sessions` set becomes stale because `EXPIRE` does not cascade to other keys
 - key naming must stay stable across exercises
 - `KEYS pattern` blocks Redis for the entire scan; use `SCAN` for key discovery in any non-trivial dataset
 
