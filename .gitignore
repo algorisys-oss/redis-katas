@@ -1,0 +1,7 @@
+/.DS_Store
+/.elixir_ls
+/tmp/
+/docker-data/
+/elixir/*/deps/
+/elixir/*/_build/
+/elixir/*/.elixir_ls/

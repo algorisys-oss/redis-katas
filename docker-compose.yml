@@ -1,0 +1,25 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    container_name: redis-katas-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: redis-katas-postgres
+    environment:
+      POSTGRES_DB: redis_katas
+      POSTGRES_USER: redis_katas
+      POSTGRES_PASSWORD: redis_katas
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  redis_data:
+  postgres_data:
