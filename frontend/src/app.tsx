@@ -942,6 +942,36 @@ function App() {
                     </div>
                   </header>
 
+                <Show when={maximizedPanel() !== null}>
+                  <div class="panel-switcher">
+                    <button
+                      type="button"
+                      class="panel-switcher__tab"
+                      classList={{ 'panel-switcher__tab--active': maximizedPanel() === 'description' }}
+                      onClick={() => setMaximizedPanel('description')}
+                    >
+                      Description
+                    </button>
+                    <button
+                      type="button"
+                      class="panel-switcher__tab"
+                      classList={{ 'panel-switcher__tab--active': maximizedPanel() === 'playground' }}
+                      onClick={() => setMaximizedPanel('playground')}
+                    >
+                      Live playground
+                    </button>
+                    <button
+                      type="button"
+                      class="panel-switcher__restore"
+                      onClick={() => setMaximizedPanel(null)}
+                      title="Show both panels"
+                    >
+                      <PanelSizeIcon expanded={true} />
+                      <span>Split view</span>
+                    </button>
+                  </div>
+                </Show>
+
                 <div class="split-shell" ref={splitRef}>
                   <section
                     class="surface-panel"
