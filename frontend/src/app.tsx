@@ -844,12 +844,23 @@ function App() {
           return (
             <div class="workspace-shell">
               <nav class="workspace-topbar">
-                <button type="button" class="topbar-home" onClick={openHome}>
-                  <svg viewBox="0 0 20 20" aria-hidden="true" class="topbar-home__icon">
-                    <path d="M3 10L10 3l7 7M5 8.5V16h3.5v-4h3v4H15V8.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" />
-                  </svg>
-                  <span>Redis katas</span>
-                </button>
+                <div class="topbar-left">
+                  <button type="button" class="topbar-home" onClick={openHome}>
+                    <svg viewBox="0 0 20 20" aria-hidden="true" class="topbar-home__icon">
+                      <path d="M3 10L10 3l7 7M5 8.5V16h3.5v-4h3v4H15V8.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" />
+                    </svg>
+                    <span>Redis katas</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="shell-icon-button"
+                    title={sidebarCollapsed() ? 'Show exercises' : 'Hide exercises'}
+                    aria-label={sidebarCollapsed() ? 'Show exercises' : 'Hide exercises'}
+                    onClick={() => setSidebarCollapsed((current) => !current)}
+                  >
+                    <BurgerIcon expanded={!sidebarCollapsed()} />
+                  </button>
+                </div>
                 <div class="topbar-nav">
                   <Show when={prevExercise()}>
                     {(prev) => (
@@ -869,15 +880,6 @@ function App() {
                     )}
                   </Show>
                 </div>
-                <button
-                  type="button"
-                  class="shell-icon-button"
-                  title={sidebarCollapsed() ? 'Show exercises' : 'Hide exercises'}
-                  aria-label={sidebarCollapsed() ? 'Show exercises' : 'Hide exercises'}
-                  onClick={() => setSidebarCollapsed((current) => !current)}
-                >
-                  <BurgerIcon expanded={!sidebarCollapsed()} />
-                </button>
               </nav>
 
               <div class="workspace-body">

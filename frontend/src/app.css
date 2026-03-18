@@ -345,6 +345,12 @@
   backdrop-filter: blur(14px);
 }
 
+.topbar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .topbar-home {
   display: inline-flex;
   align-items: center;
