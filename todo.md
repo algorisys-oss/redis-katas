@@ -2,29 +2,116 @@
 
 ## Completed
 
+### Project foundation
+
 - [x] Draft the project agenda in `agenda.md`
 - [x] Define the Redis curriculum from beginner topics to distributed scenarios
 - [x] Require technical explanations and live coding for every kata
 - [x] Standardize kata files as Markdown using the `01-title.md` format
 - [x] Standardize project naming around lowercase-hyphenated file and folder names
+- [x] Update root documentation for backend, frontend, and naming conventions
+- [x] Create a root `todo.md` for tracking progress
+
+### Infrastructure
+
 - [x] Add Docker Compose for Redis and optional PostgreSQL
+- [x] Make the initial project runnable with Docker-based infrastructure
+
+### Elixir backend
+
 - [x] Scaffold the Elixir backend in `elixir/redis-katas`
 - [x] Add a basic Redis client setup with Redix
-- [x] Create the first kata in `exercises/01-fundamentals.md`
+- [x] Verify the initial Elixir backend with `mix test`
+
+### Frontend
+
 - [x] Lock in SolidJS as the frontend stack
 - [x] Add Tailwind CSS to the frontend
 - [x] Replace the default frontend starter with a project-specific landing page
 - [x] Render kata Markdown files inside the SolidJS frontend
 - [x] Add frontend navigation for browsing multiple katas
-- [x] Update root documentation for backend, frontend, and naming conventions
+- [x] Verify the frontend with `npm run build`
 
-## Next
+### Learning content
+
+- [x] Create the first kata in `exercises/01-fundamentals.md`
+
+## Remaining scope
+
+### Content system
 
 - [ ] Create placeholder kata files for the remaining curriculum
+- [ ] Add a consistent kata template for every exercise section
+- [ ] Add cross-links between agenda, todo, and kata content
+- [ ] Add shared authoring guidance for future kata files
+
+### Fundamentals implementation
+
 - [ ] Implement the Elixir code for the fundamentals kata
 - [ ] Add tests for the fundamentals operations
-- [ ] Add shared scripts for setup, reset, and local development
+- [ ] Add example commands or scripts for running the fundamentals kata end to end
+- [ ] Show fundamentals output or verification inside the frontend
+
+### Core Redis curriculum
+
+- [ ] Create `02-data-structures.md`
+- [ ] Create `03-modeling.md`
+- [ ] Create a transactions kata covering `MULTI`, `EXEC`, and `WATCH`
+- [ ] Create a Lua scripting kata
+- [ ] Create a persistence and durability kata
+- [ ] Create a caching patterns kata
+- [ ] Create a Pub/Sub and Streams kata
+- [ ] Create an advanced Redis features kata
+
+### Distributed Redis curriculum
+
+- [ ] Create a locks and coordination kata
+- [ ] Create a distributed locking kata
+- [ ] Create a reliability under failure kata
+- [ ] Create a replication and Sentinel kata
+- [ ] Create a clustering and sharding kata
+- [ ] Create a performance and observability kata
+- [ ] Create capstone scenario katas
+
+### Backend growth
+
+- [ ] Add shared Elixir helpers for connecting to Redis across exercises
+- [ ] Add Elixir modules for each implemented kata
+- [ ] Add Elixir tests for each implemented kata
 - [ ] Add PostgreSQL-backed exercises where comparison helps
-- [ ] Create advanced Redis katas for transactions, Lua, caching, and streams
-- [ ] Create locking and distributed locking katas
-- [ ] Add replication, Sentinel, clustering, and failure scenario exercises
+- [ ] Decide the structure for future backends beyond Elixir
+- [ ] Add the next backend implementation when ready
+
+### Frontend growth
+
+- [ ] Add support for rendering more kata files in the SolidJS app
+- [ ] Add a full exercise index and navigation state
+- [ ] Add frontend routing for direct kata links
+- [ ] Improve markdown rendering coverage beyond the current basic parser
+- [ ] Add syntax highlighting or richer code block presentation
+- [ ] Add frontend views for agenda and progress tracking
+
+### Developer workflow
+
+- [ ] Add shared scripts for setup, reset, and local development
+- [ ] Add a root command or script to start backend, frontend, and infrastructure together
+- [ ] Add linting and formatting workflows where useful
+- [ ] Add CI checks for Elixir and frontend builds
+- [ ] Add contribution notes for adding new katas or backends
+
+### Documentation
+
+- [ ] Expand the root `readme.md` with a fuller project overview
+- [ ] Document the repository structure in more detail
+- [ ] Document how the frontend discovers and renders kata files
+- [ ] Document how to run each backend against the Docker services
+- [ ] Add docs for Redis topology exercises such as Sentinel and Cluster
+
+## Suggested build order
+
+- [ ] Fill out the remaining kata Markdown placeholders
+- [ ] Implement and test the Elixir fundamentals kata
+- [ ] Expand the frontend to browse multiple katas
+- [ ] Add the next Redis curriculum katas in order
+- [ ] Add distributed Redis scenarios and capstones
+- [ ] Strengthen docs, scripts, and CI after the core flow is in place
