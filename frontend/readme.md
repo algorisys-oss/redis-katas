@@ -22,3 +22,10 @@ npm install
 npm run dev
 npm run build
 ```
+
+## Backend API
+
+The playground uses the Elixir backend API for real example execution.
+
+- default API base URL: `http://localhost:4000`
+- optional override: `VITE_API_BASE_URL`

@@ -52,6 +52,13 @@ type ConsoleEntry = {
   text: string
 }
 
+type PlaygroundApiResponse = {
+  command?: string
+  output?: string
+  message?: string
+  error?: string
+}
+
 const exercises: Exercise[] = [
   {
     id: '01',
@@ -536,6 +543,27 @@ const landingHighlights = [
   'docker-first workflow so the exercises stay reproducible',
 ]
 
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000'
+
+const demoIdsByExercise: Record<string, string[]> = {
+  fundamentals: ['ping', 'set-get', 'incr', 'ttl'],
+  'data-structures': ['queue-list', 'unique-set', 'ranking-zset'],
+  modeling: ['session-model', 'cart-lookup'],
+  'atomicity-and-transactions': ['naive-update', 'watch-retry'],
+  'lua-and-server-side-logic': ['rate-limiter-script', 'stock-decrement-script'],
+  'persistence-and-durability': ['inspect-persistence', 'save-snapshot'],
+  'caching-patterns': ['cache-miss', 'cache-hit'],
+  'pub-sub-and-streams': ['pubsub-event', 'stream-event'],
+  'advanced-redis-features': ['pipeline-commands', 'hyperloglog'],
+  'locks-and-coordination': ['acquire-lock', 'safe-unlock'],
+  'distributed-locking': ['quorum-acquisition', 'partial-failure'],
+  'reliability-under-failure': ['retry-after-failure', 'idempotency-key'],
+  'replication-sentinel-and-high-availability': ['replication-status', 'sentinel-readiness'],
+  'clustering-and-sharding': ['cluster-capability', 'slot-preview'],
+  'performance-and-observability': ['memory-view', 'slowlog-check'],
+  'capstone-scenarios': ['job-queue-capstone', 'cache-consistency-capstone'],
+}
+
 const sidebarGroups: Array<{ title: string; group: Exercise['group'] }> = [
   { title: 'Foundations', group: 'foundations' },
   { title: 'Core Redis', group: 'core' },
@@ -576,9 +604,10 @@ function App() {
   const [workspaceSplit, setWorkspaceSplit] = createSignal(54)
   const [maximizedPanel, setMaximizedPanel] = createSignal<'description' | 'playground' | null>(null)
   const [selectedDemoByExercise, setSelectedDemoByExercise] = createSignal<Record<string, number>>({})
-  const [commandDraftByExercise, setCommandDraftByExercise] = createSignal<Record<string, string>>({})
+  const [commandPreviewByExercise, setCommandPreviewByExercise] = createSignal<Record<string, string>>({})
   const [consoleByExercise, setConsoleByExercise] = createSignal<Record<string, ConsoleEntry[]>>({})
   const [notesByExercise, setNotesByExercise] = createSignal<Record<string, string>>({})
+  const [runStateByExercise, setRunStateByExercise] = createSignal<Record<string, 'idle' | 'running'>>({})
   let splitRef: HTMLDivElement | undefined
 
   if (typeof window !== 'undefined') {
@@ -618,7 +647,7 @@ function App() {
     return exercise ? notesByExercise()[exercise.id] ?? '' : ''
   })
 
-  const currentCommandDraft = createMemo(() => {
+  const currentCommandPreview = createMemo(() => {
     const exercise = selectedExercise()
     const demo = currentDemo()
 
@@ -626,7 +655,12 @@ function App() {
       return ''
     }
 
-    return commandDraftByExercise()[exercise.id] ?? demo.command
+    return commandPreviewByExercise()[exercise.id] ?? demo.command
+  })
+
+  const currentRunState = createMemo(() => {
+    const exercise = selectedExercise()
+    return exercise ? runStateByExercise()[exercise.id] ?? 'idle' : 'idle'
   })
 
   createEffect(() => {
@@ -637,7 +671,7 @@ function App() {
       return
     }
 
-    setCommandDraftByExercise((previous) => {
+    setCommandPreviewByExercise((previous) => {
       if (previous[exercise.id] !== undefined) {
         return previous
       }
@@ -668,18 +702,14 @@ function App() {
     const demo = exercise.playground.demos[index]
 
     setSelectedDemoByExercise((previous) => ({ ...previous, [exercise.id]: index }))
-    setCommandDraftByExercise((previous) => ({ ...previous, [exercise.id]: demo.command }))
-  }
-
-  function updateCommandDraft(exercise: Exercise, value: string) {
-    setCommandDraftByExercise((previous) => ({ ...previous, [exercise.id]: value }))
+    setCommandPreviewByExercise((previous) => ({ ...previous, [exercise.id]: demo.command }))
   }
 
   function updateNotes(exercise: Exercise, value: string) {
     setNotesByExercise((previous) => ({ ...previous, [exercise.id]: value }))
   }
 
-  function runDemo() {
+  async function runDemo() {
     const exercise = selectedExercise()
     const demo = currentDemo()
 
@@ -687,18 +717,61 @@ function App() {
       return
     }
 
-    const commandText = currentCommandDraft().trim() || demo.command
-    const nextEntries: ConsoleEntry[] = [
-      ...currentConsole(),
-      { kind: 'command', text: commandText },
-      { kind: 'output', text: demo.output },
-    ]
+    const demoId = resolveDemoId(exercise.slug, selectedDemoByExercise()[exercise.id] ?? 0)
 
-    setConsoleByExercise((previous) => ({ ...previous, [exercise.id]: nextEntries }))
+    setRunStateByExercise((previous) => ({ ...previous, [exercise.id]: 'running' }))
+
+    try {
+      const response = await postJson<PlaygroundApiResponse>(`${apiBaseUrl}/api/playground/run`, {
+        slug: exercise.slug,
+        demo_id: demoId,
+      })
+
+      const commandText = response.command ?? demo.command
+      const outputText = response.output ?? response.message ?? response.error ?? 'No output returned.'
+
+      setCommandPreviewByExercise((previous) => ({ ...previous, [exercise.id]: commandText }))
+
+      const nextEntries: ConsoleEntry[] = [
+        ...currentConsole(),
+        { kind: 'command', text: commandText },
+        { kind: 'output', text: outputText },
+      ]
+
+      setConsoleByExercise((previous) => ({ ...previous, [exercise.id]: nextEntries }))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown backend error'
+
+      setConsoleByExercise((previous) => ({
+        ...previous,
+        [exercise.id]: [
+          ...currentConsole(),
+          { kind: 'output', text: `Backend request failed: ${message}` },
+        ],
+      }))
+    } finally {
+      setRunStateByExercise((previous) => ({ ...previous, [exercise.id]: 'idle' }))
+    }
   }
 
-  function resetConsole(exercise: Exercise) {
-    setConsoleByExercise((previous) => ({ ...previous, [exercise.id]: [] }))
+  async function resetConsole(exercise: Exercise) {
+    setRunStateByExercise((previous) => ({ ...previous, [exercise.id]: 'running' }))
+
+    try {
+      await postJson<PlaygroundApiResponse>(`${apiBaseUrl}/api/playground/reset`, {
+        slug: exercise.slug,
+      })
+    } catch {
+      // Keep the local reset even if the backend is unavailable.
+    } finally {
+      setConsoleByExercise((previous) => ({ ...previous, [exercise.id]: [] }))
+
+      const selectedIndex = selectedDemoByExercise()[exercise.id] ?? 0
+      const demo = exercise.playground.demos[selectedIndex]
+
+      setCommandPreviewByExercise((previous) => ({ ...previous, [exercise.id]: demo.command }))
+      setRunStateByExercise((previous) => ({ ...previous, [exercise.id]: 'idle' }))
+    }
   }
 
   function toggleMaximize(panel: 'description' | 'playground') {
@@ -973,22 +1046,20 @@ function App() {
                                       <h3 class="playground-editor__title">{demo.label}</h3>
                                     </div>
                                     <button type="button" class="shell-button" onClick={runDemo}>
-                                      Run demo
+                                      {currentRunState() === 'running' ? 'Running...' : 'Run demo'}
                                     </button>
                                   </div>
 
                                   <p class="playground-editor__prompt">{demo.prompt}</p>
 
                                   <label class="editor-label" for="command-draft">
-                                    Editable command draft
+                                    Backend command preview
                                   </label>
                                   <textarea
                                     id="command-draft"
                                     class="playground-textarea"
-                                    value={currentCommandDraft()}
-                                    onInput={(event) =>
-                                      updateCommandDraft(exercise, event.currentTarget.value)
-                                    }
+                                    value={currentCommandPreview()}
+                                    readOnly
                                   />
 
                                   <label class="editor-label" for="notes-draft">
@@ -1110,6 +1181,26 @@ function BurgerIcon(props: BurgerIconProps) {
       </Show>
     </svg>
   )
+}
+
+function resolveDemoId(slug: string, index: number) {
+  return demoIdsByExercise[slug]?.[index] ?? `demo-${index + 1}`
+}
+
+async function postJson<T>(url: string, payload: Record<string, string>): Promise<T> {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+
+  const data = (await response.json()) as T & { error?: string }
+
+  if (!response.ok) {
+    throw new Error(data.error ?? `Request failed with status ${response.status}`)
+  }
+
+  return data
 }
 
 type LandingPageProps = {

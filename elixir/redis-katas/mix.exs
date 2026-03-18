@@ -22,6 +22,9 @@ defmodule RedisKatas.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
+      {:bandit, "~> 1.5"},
+      {:jason, "~> 1.4"},
+      {:plug, "~> 1.15"},
       {:redix, "~> 1.5"}
     ]
   end

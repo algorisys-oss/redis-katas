@@ -45,6 +45,7 @@ Run the Elixir backend:
 cd elixir/redis-katas
 mix deps.get
 mix test
+mix run --no-halt
 ```
 
 Run the frontend:
@@ -54,6 +55,8 @@ cd frontend
 npm install
 npm run dev
 ```
+
+The playground panels in the frontend call the Elixir backend API on `http://localhost:4000` by default.
 
 ## Initial roadmap
 

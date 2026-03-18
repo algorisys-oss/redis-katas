@@ -35,6 +35,7 @@
 - [x] Add a cleaner landing page focused on course information
 - [x] Add SPA-style per-kata views instead of a single long page
 - [x] Add a live playground panel for each kata
+- [x] Make playground examples execute through the real Elixir backend
 - [x] Add a collapsible sidebar for the kata list
 - [x] Add resizable and maximizable workspace sections
 - [x] Verify the frontend with `npm run build`
@@ -56,7 +57,7 @@
 ### Fundamentals implementation
 
 - [ ] Add example commands or scripts for running the fundamentals kata end to end
-- [ ] Show fundamentals output or verification inside the frontend
+- [x] Show fundamentals output or verification inside the frontend
 
 ### Core Redis curriculum
 
@@ -81,6 +82,7 @@
 
 ### Backend growth
 
+- [x] Add a backend API for real playground execution
 - [ ] Add shared Elixir helpers for connecting to Redis across exercises
 - [ ] Add Elixir modules for each implemented kata
 - [ ] Add Elixir tests for each implemented kata
@@ -118,7 +120,7 @@
 - [x] Fill out the remaining kata Markdown placeholders
 - [x] Expand the remaining kata files into teachable exercises
 - [x] Implement and test the Elixir fundamentals kata
-- [ ] Expand the frontend to browse multiple katas
+- [x] Expand the frontend to browse multiple katas
 - [ ] Add the next Redis curriculum katas in order
 - [ ] Add distributed Redis scenarios and capstones
 - [ ] Strengthen docs, scripts, and CI after the core flow is in place
