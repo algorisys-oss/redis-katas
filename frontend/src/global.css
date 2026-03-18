@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: light;
+    font-family:
+      "Spline Sans",
+      "Avenir Next",
+      "Segoe UI",
+      sans-serif;
+    background:
+      radial-gradient(circle at top, rgba(245, 158, 11, 0.2), transparent 28%),
+      linear-gradient(180deg, #fffaf1 0%, #f4efe7 46%, #ebe2d3 100%);
+    color: #1c1917;
+  }
+
+  * {
+    @apply box-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply m-0 min-h-screen bg-transparent antialiased;
+  }
+
+  a {
+    @apply no-underline;
+  }
+
+  #root {
+    @apply min-h-screen;
+  }
+
+  ::selection {
+    @apply bg-amber-300 text-stone-950;
+  }
+}

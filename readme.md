@@ -47,6 +47,14 @@ mix deps.get
 mix test
 ```
 
+Run the frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
 ## Initial roadmap
 
 The current scaffold focuses on:

@@ -5,3 +5,5 @@
 /elixir/*/deps/
 /elixir/*/_build/
 /elixir/*/.elixir_ls/
+/frontend/node_modules/
+/frontend/dist/
