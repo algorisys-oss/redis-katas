@@ -18,6 +18,16 @@ mix deps.get
 mix test
 ```
 
+Try the fundamentals module in `iex`:
+
+```elixir
+RedisKatas.ping()
+RedisKatas.Fundamentals.set("greeting", "hello")
+RedisKatas.Fundamentals.get("greeting")
+RedisKatas.Fundamentals.incr("visits")
+RedisKatas.Fundamentals.set_with_ttl("flash", "soon-gone", 5)
+```
+
 The application starts a named Redix connection at `RedisKatas.Redis` using
 `REDIS_URL`, defaulting to `redis://localhost:6379/0`.
 

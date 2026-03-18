@@ -21,6 +21,8 @@
 
 - [x] Scaffold the Elixir backend in `elixir/redis-katas`
 - [x] Add a basic Redis client setup with Redix
+- [x] Implement the Elixir code for the fundamentals kata
+- [x] Add tests for the fundamentals operations
 - [x] Verify the initial Elixir backend with `mix test`
 
 ### Frontend
@@ -47,15 +49,13 @@
 
 ### Fundamentals implementation
 
-- [ ] Implement the Elixir code for the fundamentals kata
-- [ ] Add tests for the fundamentals operations
 - [ ] Add example commands or scripts for running the fundamentals kata end to end
 - [ ] Show fundamentals output or verification inside the frontend
 
 ### Core Redis curriculum
 
-- [ ] Create `02-data-structures.md`
-- [ ] Create `03-modeling.md`
+- [x] Create `02-data-structures.md`
+- [x] Create `03-modeling.md`
 - [ ] Create a transactions kata covering `MULTI`, `EXEC`, and `WATCH`
 - [ ] Create a Lua scripting kata
 - [ ] Create a persistence and durability kata
@@ -110,7 +110,7 @@
 ## Suggested build order
 
 - [x] Fill out the remaining kata Markdown placeholders
-- [ ] Implement and test the Elixir fundamentals kata
+- [x] Implement and test the Elixir fundamentals kata
 - [ ] Expand the frontend to browse multiple katas
 - [ ] Add the next Redis curriculum katas in order
 - [ ] Add distributed Redis scenarios and capstones
