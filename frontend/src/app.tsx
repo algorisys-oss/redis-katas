@@ -828,104 +828,119 @@ function App() {
         when={route().view === 'kata' && selectedExercise()}
         fallback={<LandingPage onOpenFirstKata={() => openExercise(exercises[0].slug)} />}
       >
-        {(exerciseAccessor) => {
-          const exercise = exerciseAccessor()
+        {(_exerciseAccessor) => {
+          const exercise = () => selectedExercise()!
+
+          const prevExercise = () => {
+            const idx = exercises.indexOf(exercise())
+            return idx > 0 ? exercises[idx - 1] : null
+          }
+
+          const nextExercise = () => {
+            const idx = exercises.indexOf(exercise())
+            return idx < exercises.length - 1 ? exercises[idx + 1] : null
+          }
 
           return (
             <div class="workspace-shell">
-              <aside
-                class="kata-sidebar"
-                classList={{ 'kata-sidebar--collapsed': sidebarCollapsed() }}
-                style={
-                  sidebarCollapsed() ? undefined : { width: `${sidebarWidth()}px`, 'min-width': `${sidebarWidth()}px` }
-                }
-              >
-                <div class="kata-sidebar__topbar">
-                  <button type="button" class="shell-button" onClick={openHome}>
-                    Home
-                  </button>
-                  <button
-                    type="button"
-                    class="shell-icon-button"
-                    title={sidebarCollapsed() ? 'Open sidebar' : 'Collapse sidebar'}
-                    aria-label={sidebarCollapsed() ? 'Open sidebar' : 'Collapse sidebar'}
-                    onClick={() => setSidebarCollapsed((current) => !current)}
-                  >
-                    <BurgerIcon expanded={!sidebarCollapsed()} />
-                  </button>
+              <nav class="workspace-topbar">
+                <button type="button" class="topbar-home" onClick={openHome}>
+                  <svg viewBox="0 0 20 20" aria-hidden="true" class="topbar-home__icon">
+                    <path d="M3 10L10 3l7 7M5 8.5V16h3.5v-4h3v4H15V8.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" />
+                  </svg>
+                  <span>Redis katas</span>
+                </button>
+                <div class="topbar-nav">
+                  <Show when={prevExercise()}>
+                    {(prev) => (
+                      <button type="button" class="topbar-nav__button" onClick={() => openExercise(prev().slug)} title={`Previous: ${prev().title}`}>
+                        <svg viewBox="0 0 20 20" aria-hidden="true" class="topbar-nav__icon"><path d="M12 4L6 10l6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" /></svg>
+                        <span class="topbar-nav__label">{prev().id}</span>
+                      </button>
+                    )}
+                  </Show>
+                  <span class="topbar-current">{exercise().id} / {exercises.length.toString().padStart(2, '0')}</span>
+                  <Show when={nextExercise()}>
+                    {(next) => (
+                      <button type="button" class="topbar-nav__button" onClick={() => openExercise(next().slug)} title={`Next: ${next().title}`}>
+                        <span class="topbar-nav__label">{next().id}</span>
+                        <svg viewBox="0 0 20 20" aria-hidden="true" class="topbar-nav__icon"><path d="M8 4l6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" /></svg>
+                      </button>
+                    )}
+                  </Show>
                 </div>
+                <button
+                  type="button"
+                  class="shell-icon-button"
+                  title={sidebarCollapsed() ? 'Show exercises' : 'Hide exercises'}
+                  aria-label={sidebarCollapsed() ? 'Show exercises' : 'Hide exercises'}
+                  onClick={() => setSidebarCollapsed((current) => !current)}
+                >
+                  <BurgerIcon expanded={!sidebarCollapsed()} />
+                </button>
+              </nav>
+
+              <div class="workspace-body">
+                <aside
+                  class="kata-sidebar"
+                  classList={{ 'kata-sidebar--collapsed': sidebarCollapsed() }}
+                  style={
+                    sidebarCollapsed() ? undefined : { width: `${sidebarWidth()}px`, 'min-width': `${sidebarWidth()}px` }
+                  }
+                >
+                  <Show when={!sidebarCollapsed()}>
+                    <div class="kata-sidebar__content">
+                      <For each={sidebarGroups}>
+                        {(group) => (
+                          <details class="sidebar-group" open>
+                            <summary>{group.title}</summary>
+                            <div class="sidebar-group__items">
+                              <For each={exercises.filter((item) => item.group === group.group)}>
+                                {(item) => (
+                                  <button
+                                    type="button"
+                                    class="sidebar-item"
+                                    classList={{ 'sidebar-item--active': item.id === exercise().id }}
+                                    aria-current={item.id === exercise().id ? 'page' : undefined}
+                                    onClick={() => openExercise(item.slug)}
+                                  >
+                                    <span class="sidebar-item__id">{item.id}</span>
+                                    <span class="sidebar-item__text">
+                                      <strong>{item.title}</strong>
+                                      <small>{item.summary}</small>
+                                    </span>
+                                  </button>
+                                )}
+                              </For>
+                            </div>
+                          </details>
+                        )}
+                      </For>
+                    </div>
+                  </Show>
+                </aside>
 
                 <Show when={!sidebarCollapsed()}>
-                  <div class="kata-sidebar__content">
-                    <div class="kata-sidebar__intro">
-                      <p class="shell-eyebrow">Curriculum</p>
-                      <h2 class="shell-title">Redis katas</h2>
-                      <p class="shell-copy">
-                        Open an exercise to read the full description and work through the
-                        guided live lab beside it.
-                      </p>
-                    </div>
-
-                    <For each={sidebarGroups}>
-                      {(group) => (
-                        <details class="sidebar-group" open>
-                          <summary>{group.title}</summary>
-                          <div class="sidebar-group__items">
-                            <For each={exercises.filter((item) => item.group === group.group)}>
-                              {(item) => (
-                                <button
-                                  type="button"
-                                  class="sidebar-item"
-                                  classList={{ 'sidebar-item--active': item.id === exercise.id }}
-                                  aria-current={item.id === exercise.id ? 'page' : undefined}
-                                  onClick={() => openExercise(item.slug)}
-                                >
-                                  <span class="sidebar-item__id">{item.id}</span>
-                                  <span class="sidebar-item__text">
-                                    <strong>{item.title}</strong>
-                                    <small>{item.summary}</small>
-                                  </span>
-                                </button>
-                              )}
-                            </For>
-                          </div>
-                        </details>
-                      )}
-                    </For>
-                  </div>
+                  <div
+                    class="sidebar-resize-handle"
+                    onMouseDown={startSidebarResize}
+                    aria-hidden="true"
+                  />
                 </Show>
-              </aside>
 
-              <Show when={!sidebarCollapsed()}>
-                <div
-                  class="sidebar-resize-handle"
-                  onMouseDown={startSidebarResize}
-                  aria-hidden="true"
-                />
-              </Show>
-
-              <main class="kata-shell">
-                <header class="kata-shell__header">
-                  <div>
-                    <p class="shell-eyebrow">Exercise {exercise.id}</p>
-                    <h1 class="shell-title shell-title--page">{exercise.title}</h1>
-                    <p class="shell-copy shell-copy--wide">{exercise.summary}</p>
-                  </div>
-                  <div class="kata-shell__actions">
-                    <button
-                      type="button"
-                      class="shell-icon-button"
-                      title={sidebarCollapsed() ? 'Show sidebar' : 'Hide sidebar'}
-                      aria-label={sidebarCollapsed() ? 'Show sidebar' : 'Hide sidebar'}
-                      onClick={() => setSidebarCollapsed((current) => !current)}
-                    >
-                      <BurgerIcon expanded={!sidebarCollapsed()} />
-                    </button>
-                    <a class="shell-button shell-button--link" href={exercise.path}>
-                      Markdown source
-                    </a>
-                  </div>
-                </header>
+                <main class="kata-shell">
+                  <header class="kata-shell__header">
+                    <div>
+                      <p class="shell-eyebrow">Exercise {exercise().id}</p>
+                      <h1 class="shell-title shell-title--page">{exercise().title}</h1>
+                      <p class="shell-copy shell-copy--wide">{exercise().summary}</p>
+                    </div>
+                    <div class="kata-shell__actions">
+                      <a class="shell-button shell-button--link" href={exercise().path}>
+                        Markdown source
+                      </a>
+                    </div>
+                  </header>
 
                 <div class="split-shell" ref={splitRef}>
                   <section
@@ -958,7 +973,7 @@ function App() {
                       </button>
                     </div>
                     <div class="surface-panel__body surface-panel__body--scroll">
-                      <MarkdownRenderer markdown={exercise.markdown} />
+                      <MarkdownRenderer markdown={exercise().markdown} />
                     </div>
                   </section>
 
@@ -980,13 +995,13 @@ function App() {
                     <div class="surface-panel__header">
                       <div>
                         <p class="shell-eyebrow">Live playground</p>
-                        <h2 class="surface-panel__title">{exercise.playground.title}</h2>
+                        <h2 class="surface-panel__title">{exercise().playground.title}</h2>
                       </div>
                       <div class="surface-panel__header-actions">
                         <button
                           type="button"
                           class="shell-button"
-                          onClick={() => resetConsole(exercise)}
+                          onClick={() => resetConsole(exercise())}
                         >
                           Reset
                         </button>
@@ -1006,9 +1021,9 @@ function App() {
 
                     <div class="surface-panel__body surface-panel__body--lab">
                       <div class="playground-summary">
-                        <p>{exercise.playground.summary}</p>
+                        <p>{exercise().playground.summary}</p>
                         <ul class="playground-checklist">
-                          <For each={exercise.playground.checklist}>
+                          <For each={exercise().playground.checklist}>
                             {(item) => <li>{item}</li>}
                           </For>
                         </ul>
@@ -1016,16 +1031,16 @@ function App() {
 
                       <div class="playground-layout">
                         <div class="playground-demos">
-                          <For each={exercise.playground.demos}>
+                          <For each={exercise().playground.demos}>
                             {(demo, index) => (
                               <button
                                 type="button"
                                 class="demo-card"
                                 classList={{
                                   'demo-card--active':
-                                    index() === (selectedDemoByExercise()[exercise.id] ?? 0),
+                                    index() === (selectedDemoByExercise()[exercise().id] ?? 0),
                                 }}
-                                onClick={() => setDemo(exercise, index())}
+                                onClick={() => setDemo(exercise(), index())}
                               >
                                 <strong>{demo.label}</strong>
                                 <span>{demo.prompt}</span>
@@ -1072,7 +1087,7 @@ function App() {
                                     placeholder="Capture observations, edge cases, or follow-up ideas."
                                     value={currentNotes()}
                                     onInput={(event) =>
-                                      updateNotes(exercise, event.currentTarget.value)
+                                      updateNotes(exercise(), event.currentTarget.value)
                                     }
                                   />
 
@@ -1117,7 +1132,8 @@ function App() {
                     </div>
                   </section>
                 </div>
-              </main>
+                </main>
+              </div>
             </div>
           )
         }}

@@ -11,23 +11,27 @@ See how Redis handles concurrent updates and how to prevent lost work.
 
 ## Technical explanation
 
-This kata should explain:
+This kata explains:
 
-- why single commands are atomic
-- why multiple commands can still race
-- how `MULTI` and `EXEC` bundle work
-- how `WATCH` enables optimistic locking
-- when retries are part of the design
+- why single commands are atomic in Redis (single-threaded execution model)
+- why multiple commands can still race when a read-modify-write spans round-trips
+- how `MULTI` and `EXEC` bundle commands into a single atomic batch
+- how `WATCH` enables optimistic locking by aborting a transaction when a watched key changes
+- when retries are part of the design, not a bug
 
 ## Live coding
 
-Create a `RedisKatas.Atomicity` module that:
+The `RedisKatas.Atomicity` module demonstrates both the problem and the solution. Use the live playground demos:
 
-1. shows a race condition with a naive read-modify-write flow
-2. fixes it with `WATCH` and `MULTI`
-3. retries the transaction when another client wins first
+1. **Naive update** — two concurrent clients read the same inventory value, both decrement, and one update is lost
+2. **Watch and retry** — `WATCH` detects the conflict and the transaction returns `nil`, signaling the caller to retry
 
-A good example is a limited inventory counter or a points balance.
+Available operations in `iex`:
+
+```elixir
+RedisKatas.Atomicity.naive_decrement_race("inventory:item-1")
+RedisKatas.Atomicity.watch_conflict_demo("inventory:item-1")
+```
 
 ## Validation
 
@@ -39,7 +43,8 @@ A good example is a limited inventory counter or a points balance.
 
 - optimistic locking can fail under contention and require retries
 - transactions do not magically solve poor data models
-- complex workflows may be cleaner in Lua
+- complex workflows may be cleaner in Lua (see Exercise 05)
+- `MULTI`/`EXEC` does not support rollback; if one command in the batch fails, the others still execute
 
 ## Stretch goal
 

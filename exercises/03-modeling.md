@@ -11,24 +11,33 @@ Model application data intentionally in Redis using predictable keys and access 
 
 ## Technical explanation
 
-Redis modeling is driven by access patterns. This kata should teach:
+Redis modeling is driven by access patterns. This kata teaches:
 
-- naming keys consistently
+- naming keys consistently using a `namespace:id` convention
 - grouping related keys logically
 - denormalizing for speed
 - building secondary indexes with sets and sorted sets
 - using TTLs as part of the model when data is naturally temporary
+- discovering keys safely with `SCAN` instead of `KEYS`
 
 ## Live coding
 
-Create a `RedisKatas.Modeling` module for one small feature, such as sessions, carts, or a leaderboard. Include:
+The `RedisKatas.Modeling` module implements a session model with secondary indexes. Use the live playground demos to run each scenario against the backend:
 
-1. a key naming convention
-2. a primary record representation
-3. at least one supporting index
-4. one read path and one write path
+1. **Session model** — store a session hash, index it by user, and set a TTL
+2. **Cart lookup** — model a shopping cart as a hash keyed by user
 
-Example session model:
+Available operations in `iex`:
+
+```elixir
+RedisKatas.Modeling.store_session("abc", %{"user_id" => "42", "status" => "active"}, 3600)
+RedisKatas.Modeling.fetch_session("abc")
+RedisKatas.Modeling.fetch_user_sessions("42")
+RedisKatas.Modeling.session_ttl("abc")
+RedisKatas.Modeling.delete_session("abc", "42")
+```
+
+Key naming convention used:
 
 - `session:<id>` hash for session fields
 - `user-sessions:<user-id>` set for lookups
@@ -43,8 +52,9 @@ Example session model:
 ## Failure modes and tradeoffs
 
 - denormalization makes reads easier but updates more complex
-- TTL-based models need a cleanup strategy for secondary indexes
+- TTL-based models need a cleanup strategy for secondary indexes; when a session hash expires, its entry in the `user-sessions` set becomes stale
 - key naming must stay stable across exercises
+- `KEYS pattern` blocks Redis for the entire scan; use `SCAN` for key discovery in any non-trivial dataset
 
 ## Stretch goal
 

@@ -7,38 +7,52 @@ Use Redis as a cache and coordination layer while keeping shared data consistent
 ## Prerequisites
 
 - you understand TTLs
-- PostgreSQL is available when needed
+- you are comfortable with the fundamentals and modeling katas
 
 ## Technical explanation
 
-This kata should cover:
+This kata covers:
 
-- cache-aside
-- write-through and write-behind coordination patterns
-- invalidation and stale data
-- choosing TTLs
+- **cache-aside** — the application checks Redis first and falls back to the source of truth on a miss
+- **write-through** — every write updates both the cache and the source atomically
+- **write-behind** — writes go to the cache first and are flushed to the source asynchronously
+- invalidation strategies and stale data risks
+- choosing TTLs that balance freshness against load
 - why a cache is not the same thing as durable storage
 
 ## Live coding
 
-Create a `RedisKatas.Caching` module that:
+The `RedisKatas.Caching` module implements a cache-aside pattern with a stubbed data source (no PostgreSQL required). Use the live playground demos:
 
-1. reads from Redis first
-2. falls back to PostgreSQL or a stubbed shared data source
-3. writes the result into Redis on cache miss
-4. invalidates or refreshes on update
+1. **Cache miss** — `GET` returns nil, the backend fetches from the source, and populates the cache with a 60-second TTL
+2. **Cache hit** — the second read returns directly from Redis without touching the source
+
+Available operations in `iex`:
+
+```elixir
+RedisKatas.Caching.fetch_user(42)
+# => {:ok, %{source: :origin, value: %{id: 42, name: "Rajesh", role: "student"}}}
+
+RedisKatas.Caching.fetch_user(42)
+# => {:ok, %{source: :cache, value: ...}}
+
+RedisKatas.Caching.invalidate_user(42)
+```
+
+The stubbed source function (`source_user/1`) simulates a database lookup. In production, this would be a PostgreSQL query or an API call.
 
 ## Validation
 
-- cache hits and misses are easy to observe
+- cache hits and misses are easy to observe through the `source` field in the response
 - stale data behavior is demonstrated explicitly
-- tests prove Redis and PostgreSQL stay aligned through update paths
+- invalidation removes the cached entry so the next read goes to the source
 
 ## Failure modes and tradeoffs
 
-- stale reads are part of the design problem
-- TTLs that are too long or too short both hurt
-- invalidation logic is often where bugs hide
+- stale reads are part of the design problem, not a bug
+- TTLs that are too long serve outdated data; TTLs that are too short defeat the purpose of caching
+- invalidation logic is often where bugs hide, especially under concurrent writes
+- cache stampede: many clients miss at the same time and overwhelm the source
 
 ## Stretch goal
 

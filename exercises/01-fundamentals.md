@@ -8,21 +8,54 @@ Learn how Redis behaves as an in-memory key-value store and connect to it from E
 
 This exercise introduces:
 
-- Redis strings
-- key creation and lookup
-- counters with `INCR`
-- expiration with `EXPIRE` and `SET ... EX`
+- Redis strings and the key-value model
+- key creation, lookup, and deletion with `SET`, `GET`, `DEL`, `EXISTS`
+- batch operations with `MSET` and `MGET`
+- inspecting key types with `TYPE`
+- counters with `INCR` and `DECR`
+- expiration with `EXPIRE`, `SET ... EX`, and `TTL`
+- safe key discovery with `SCAN` instead of `KEYS`
 - the difference between data that persists in memory and data that disappears after TTL expiry
+
+## Getting started with redis-cli
+
+Before writing Elixir code, explore Redis directly through the CLI:
+
+```bash
+docker compose up -d redis
+docker exec -it redis-katas-redis-1 redis-cli
+```
+
+Try these commands in the CLI first to build intuition:
+
+```
+PING
+SET greeting hello
+GET greeting
+EXISTS greeting
+TYPE greeting
+MSET a 1 b 2 c 3
+MGET a b c
+INCR visits
+INCR visits
+SET flash soon-gone EX 5
+TTL flash
+DEL greeting
+SCAN 0 COUNT 10
+```
 
 ## Live coding
 
-Build a small Elixir module that:
+The Elixir backend provides a `RedisKatas.Fundamentals` module that wraps these operations. Run the live playground demos to see each operation executed through the backend.
 
-1. writes a key
-2. reads it back
-3. increments a counter
-4. stores a value with a TTL
-5. confirms the expiration behavior
+Available operations:
+
+1. `RedisKatas.Fundamentals.set(key, value)` and `get(key)` for basic reads and writes
+2. `RedisKatas.Fundamentals.incr(key)` for atomic counters
+3. `RedisKatas.Fundamentals.set_with_ttl(key, value, ttl_seconds)` and `ttl(key)` for expiring keys
+4. `RedisKatas.Fundamentals.delete(key)` for cleanup
+
+Use the live playground panel to run each demo against the running Elixir backend and observe the results in the console.
 
 ## Suggested commands
 
@@ -44,10 +77,12 @@ Then try:
 
 ```elixir
 RedisKatas.ping()
-Redix.command(RedisKatas.Redis, ["SET", "greeting", "hello"])
-Redix.command(RedisKatas.Redis, ["GET", "greeting"])
-Redix.command(RedisKatas.Redis, ["INCR", "visits"])
-Redix.command(RedisKatas.Redis, ["SET", "flash", "soon-gone", "EX", "5"])
+RedisKatas.Fundamentals.set("greeting", "hello")
+RedisKatas.Fundamentals.get("greeting")
+RedisKatas.Fundamentals.incr("visits")
+RedisKatas.Fundamentals.set_with_ttl("flash", "soon-gone", 5)
+RedisKatas.Fundamentals.ttl("flash")
+RedisKatas.Fundamentals.delete("greeting")
 ```
 
 ## Validation
@@ -56,7 +91,14 @@ Redix.command(RedisKatas.Redis, ["SET", "flash", "soon-gone", "EX", "5"])
 - keys can be written and read
 - counters increase predictably
 - expiring keys disappear after the configured TTL
+- `DEL` removes a key and `EXISTS` reflects that
+
+## Failure modes and tradeoffs
+
+- `KEYS *` scans every key and blocks Redis in production; always prefer `SCAN`
+- TTL precision is in seconds by default; use `PEXPIRE` for millisecond precision
+- `INCR` on a non-numeric string returns an error, not a crash
 
 ## Stretch goal
 
-Wrap the raw `Redix.command/2` calls in a small `RedisKatas.Fundamentals` module and add tests for each operation.
+Explore `MSET` and `MGET` for batch writes and reads and observe how they reduce round-trips compared to individual `SET`/`GET` calls.

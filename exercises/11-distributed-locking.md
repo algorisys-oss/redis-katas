@@ -11,21 +11,37 @@ Study distributed locking carefully, including its assumptions and limitations.
 
 ## Technical explanation
 
-This kata should cover:
+This kata covers:
 
 - why distributed locking is harder than single-node locking
-- Redlock as a common approach
-- timing assumptions
-- correctness versus availability
-- when another coordination approach is more appropriate
+- **Redlock** — acquire the same lock on N independent Redis nodes; success requires a quorum (majority) within the lease window minus elapsed acquisition time
+- timing assumptions: Redlock assumes bounded clock drift and bounded network delay
+- correctness versus availability tradeoffs
+- when another coordination approach (database leases, queue-based work distribution) is more appropriate
+
+### The Kleppmann critique
+
+Martin Kleppmann's analysis ("How to do distributed locking", 2016) argues that Redlock's safety depends on timing assumptions that real systems routinely violate. Key points:
+
+- a process pause (GC, page fault) after acquiring the lock can outlast the lease
+- without fencing tokens (monotonically increasing values checked by the resource), a delayed client can corrupt shared state even after its lock expired
+- if you need correctness, use a consensus system (ZooKeeper, etcd) with fencing; if you only need best-effort coordination, a single Redis node with `SET NX EX` is simpler and equally valid
+
+The Redlock author's response emphasizes that the algorithm is safe under reasonable timing bounds. Both perspectives are worth understanding.
 
 ## Live coding
 
-Create a `RedisKatas.DistributedLock` design or implementation exercise that:
+The `RedisKatas.DistributedLock` module simulates multi-node acquisition using namespaced keys on a single Redis instance. Use the live playground demos:
 
-1. models acquiring a lock across multiple nodes
-2. records elapsed time against lease duration
-3. reasons about partial success and release behavior
+1. **Quorum acquisition** — attempt `SET NX EX` on three logical nodes and count successes
+2. **Partial failure** — one node has a conflicting token; the quorum fails and partial locks are cleaned up
+
+Available operations in `iex`:
+
+```elixir
+RedisKatas.DistributedLock.acquire_quorum("job-42", "token-abc", 10, ["node-a", "node-b", "node-c"])
+RedisKatas.DistributedLock.cleanup_partial("job-42", ["node-a", "node-b", "node-c"])
+```
 
 ## Validation
 
@@ -35,9 +51,10 @@ Create a `RedisKatas.DistributedLock` design or implementation exercise that:
 
 ## Failure modes and tradeoffs
 
-- network delay and clock assumptions matter
-- a distributed lock can still be the wrong abstraction
+- network delay and clock assumptions matter; exceeding them breaks safety
+- a distributed lock can still be the wrong abstraction for many workloads
 - availability and safety pressures often pull in different directions
+- simulating multiple nodes via namespaced keys demonstrates the algorithm but does not reproduce real network partitions
 
 ## Stretch goal
 

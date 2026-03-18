@@ -11,26 +11,38 @@ Move multi-step logic into Redis so a workflow runs atomically on the server sid
 
 ## Technical explanation
 
-This kata should explain:
+This kata explains:
 
-- how Redis executes Lua scripts atomically
+- how Redis executes Lua scripts atomically with `EVAL`
 - when scripts are simpler than repeated round-trips
-- how keys and arguments are passed into a script
+- how keys and arguments are passed into a script via `KEYS` and `ARGV`
 - why scripts are powerful but must stay understandable
+- the difference between `EVAL` (inline scripts) and `EVALSHA` (cached by SHA)
+
+### Redis Functions (Redis 7+)
+
+Redis 7 introduced the `FUNCTION` API as a managed alternative to `EVAL`. Functions are loaded once and stored server-side, making them easier to manage in production:
+
+```
+FUNCTION LOAD "#!lua name=mylib\nredis.register_function('my_func', function(keys, args) ... end)"
+FCALL my_func 1 key1 arg1
+```
+
+This kata uses `EVAL` for simplicity since it works on all Redis versions, but production deployments on Redis 7+ should prefer `FUNCTION` for better lifecycle management.
 
 ## Live coding
 
-Create a `RedisKatas.Lua` module with at least one complete script, such as:
+The `RedisKatas.Lua` module includes two complete Lua scripts. Use the live playground demos:
 
-1. a rate limiter
-2. a stock decrement workflow
-3. a guarded state transition
+1. **Rate limiter script** — increment a counter, set its TTL on first use, and reject requests after the limit
+2. **Stock decrement script** — guard against negative stock and atomically decrement
 
-For a rate limiter example:
+Available operations in `iex`:
 
-- increment a counter
-- apply a TTL on first use
-- reject requests after the limit is reached
+```elixir
+RedisKatas.Lua.rate_limit("api:user-42", 5, 60)
+RedisKatas.Lua.decrement_stock("inventory:item-1", 1)
+```
 
 ## Validation
 
@@ -42,8 +54,9 @@ For a rate limiter example:
 
 - scripts can become hard to maintain if they grow too large
 - debugging is harder than plain Elixir logic
+- long-running scripts block Redis for all other clients
 - server-side logic should stay focused and well documented
 
 ## Stretch goal
 
-Benchmark the Lua implementation against a multi-command client implementation.
+Benchmark the Lua implementation against a multi-command client implementation to measure the round-trip savings.

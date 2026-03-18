@@ -11,35 +11,45 @@ Learn how Redis distributes data across multiple nodes and what this changes for
 
 ## Technical explanation
 
-This kata should cover:
+This kata covers:
 
-- hash slots
-- cluster-aware routing
-- re-sharding concepts
-- multi-key limitations across slots
-- designing keys for locality
+- **hash slots** — Redis Cluster divides the keyspace into 16,384 slots; each key maps to a slot via CRC16
+- **cluster-aware routing** — clients must follow `MOVED` and `ASK` redirections or use a cluster-aware driver
+- **re-sharding** — slots can be migrated between nodes to balance load
+- **multi-key limitations** — commands touching multiple keys (e.g., `MGET`, `SUNION`) only work when all keys hash to the same slot
+- **hash tags** — `{tag}` syntax forces keys to the same slot: `user:{42}:profile` and `user:{42}:sessions` are colocated
 
 ## Live coding
 
-Create a `RedisKatas.Cluster` exercise that:
+The `RedisKatas.Cluster` module provides slot inspection without requiring a running cluster. Use the live playground demos:
 
-1. inspects how keys map to slots
-2. demonstrates a cluster-aware command path
-3. shows a multi-key limitation
-4. documents how to design around it
+1. **Cluster capability** — run `CLUSTER INFO` to check whether the current node is cluster-enabled (gracefully handles standalone mode)
+2. **Slot preview** — calculate the hash slot for any key locally using CRC16, including hash tag extraction
+
+Available operations in `iex`:
+
+```elixir
+RedisKatas.Cluster.cluster_info()
+RedisKatas.Cluster.keyslot("cart:42")
+RedisKatas.Cluster.keyslot("user:{42}:profile")
+RedisKatas.Cluster.keyslot("user:{42}:sessions")
+```
+
+Note: the default Docker Compose runs a single Redis node. The slot calculations work locally to demonstrate the concept. To fully exercise clustering, extend the compose file with a multi-node cluster.
 
 ## Validation
 
-- slot behavior is visible
-- the exercise explains why some key combinations fail
-- the client requirements are clearly documented
+- slot behavior is visible through the keyslot calculations
+- the exercise explains why some key combinations fail across slots
+- hash tags demonstrate how to keep related keys colocated
 
 ## Failure modes and tradeoffs
 
 - cluster scaling changes which commands stay convenient
 - key design matters more when locality affects correctness
-- topology changes can surprise naive clients
+- topology changes can surprise naive clients with `MOVED` redirections
+- cross-slot operations fail silently or with errors depending on the client
 
 ## Stretch goal
 
-Add a small example using hash tags to keep related keys together.
+Design a set of keys for a user feature (profile, sessions, cart) using hash tags and verify they all land in the same slot.

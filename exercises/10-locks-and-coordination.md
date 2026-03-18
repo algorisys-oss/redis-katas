@@ -11,21 +11,28 @@ Build a Redis-backed lock for coordination in a single Redis deployment.
 
 ## Technical explanation
 
-This kata should cover:
+This kata covers:
 
-- `SET NX EX`
-- unique lock ownership tokens
-- why unlocks must check ownership
-- lease duration and expiration
-- the limits of a simple lock
+- `SET key token NX EX ttl` — acquire a lock only if it does not already exist, with an automatic expiration
+- unique lock ownership tokens (UUIDs or random strings) to prevent one client from releasing another's lock
+- why unlocks must check ownership — a Lua script compares the stored token before calling `DEL`
+- lease duration and expiration tradeoffs
+- the limits of a simple lock: it coordinates, it does not guarantee correctness
 
 ## Live coding
 
-Create a `RedisKatas.Lock` module that:
+The `RedisKatas.Lock` module implements acquire and release with token validation. Use the live playground demos:
 
-1. acquires a lock with a unique token
-2. runs a protected function
-3. releases the lock only when the token still matches
+1. **Acquire a lock** — `SET NX EX` with a unique token and inspect the TTL
+2. **Safe unlock** — a Lua script checks the token before deleting the key
+
+Available operations in `iex`:
+
+```elixir
+RedisKatas.Lock.acquire("lock:job-42", "token-abc", 10)
+RedisKatas.Lock.release("lock:job-42", "token-abc")
+RedisKatas.Lock.ttl("lock:job-42")
+```
 
 ## Validation
 
@@ -35,10 +42,10 @@ Create a `RedisKatas.Lock` module that:
 
 ## Failure modes and tradeoffs
 
-- a lease can expire while work is still running
-- process pauses can create false confidence
-- a lock is coordination, not proof of correctness
+- a lease can expire while work is still running, allowing a second client to acquire the lock
+- process pauses (GC, scheduling) can create false confidence about lock ownership
+- a lock is coordination, not proof of correctness; the protected resource must tolerate occasional double-execution
 
 ## Stretch goal
 
-Add lock renewal and discuss the new failure cases it introduces.
+Add lock renewal and discuss the new failure cases it introduces (renewal failure while holding the lock).

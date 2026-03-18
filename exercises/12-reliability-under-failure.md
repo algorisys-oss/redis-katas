@@ -2,7 +2,7 @@
 
 ## Objective
 
-Make failure handling a first-class part of the Redis learning path.
+Make failure handling a first-class part of the Redis learning path, with a focus on idempotency patterns.
 
 ## Prerequisites
 
@@ -11,35 +11,41 @@ Make failure handling a first-class part of the Redis learning path.
 
 ## Technical explanation
 
-This kata should cover:
+This kata covers:
 
-- process crashes
-- network interruptions
-- retries
-- idempotency
-- duplicate work and recovery behavior
+- **process crashes** — a workflow stops mid-execution and leaves partial state in Redis
+- **network interruptions** — a command succeeds on the server but the client never receives the response
+- **retries** — repeating a failed operation is safe only when the operation is idempotent
+- **idempotency keys** — use `SET key value NX EX ttl` to claim a request identifier before doing work; subsequent retries see the key exists and skip the duplicate
+- **duplicate work and recovery behavior** — understand why "exactly once" is a myth in distributed systems and what "at least once with idempotent handling" actually looks like
 
 ## Live coding
 
-Create a `RedisKatas.Reliability` exercise that:
+The `RedisKatas.Reliability` module demonstrates workflow state tracking and idempotency. Use the live playground demos:
 
-1. starts a workflow
-2. fails partway through
-3. retries safely or demonstrates why it cannot
-4. records what state must be checked before retrying
+1. **Retry after failure** — set workflow state to "started", simulate a crash, then set state to "retrying" and observe both keys
+2. **Idempotency key** — claim a request ID with `SET NX`; the second attempt fails, proving the guard works
+
+Available operations in `iex`:
+
+```elixir
+RedisKatas.Reliability.retry_workflow("order-42")
+RedisKatas.Reliability.claim_idempotency("req-abc", 300)
+```
 
 ## Validation
 
 - failures are simulated intentionally
-- retry behavior is observable
+- retry behavior is observable through Redis state
 - the exercise teaches when idempotency keys are necessary
 
 ## Failure modes and tradeoffs
 
-- retries can make side effects worse without safeguards
+- retries can make side effects worse without safeguards (double charges, duplicate emails)
 - exactly-once thinking often hides real system behavior
+- idempotency keys need their own TTL to avoid growing unboundedly
 - failure testing needs to be deliberate, not accidental
 
 ## Stretch goal
 
-Add an idempotency-key flow and show how it reduces duplicate work.
+Build a multi-step workflow where each step records its completion in Redis, and demonstrate safe resumption after a mid-workflow crash.
