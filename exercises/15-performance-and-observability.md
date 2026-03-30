@@ -73,12 +73,12 @@ A single frequently accessed key can dominate CPU time. Detect with:
 
 ## Live coding
 
-The `RedisKatas.Observability` module provides inspection commands. Use the live playground demos:
+Both backends include an observability module with inspection commands. Use the live playground demos:
 
 1. **Memory view** — run `INFO memory` and `INFO keyspace` to see baseline resource usage
 2. **Slowlog check** — reset and read the slowlog to identify slow operations
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.Observability.memory_info()
@@ -86,6 +86,20 @@ RedisKatas.Observability.memory_info()
 
 RedisKatas.Observability.recent_slowlog(5)
 # => {:ok, [...entries...]}
+```
+
+### Node.js
+
+```ts
+import * as observability from "./src/observability.js";
+await observability.memoryInfo();
+// => "# Memory\nused_memory:..."
+
+await observability.keyspaceInfo();
+// => "# Keyspace\ndb0:..."
+
+await observability.slowlogGet(5);
+// => [...entries...]
 ```
 
 ## Validation
@@ -104,4 +118,4 @@ RedisKatas.Observability.recent_slowlog(5)
 
 ## Stretch goal
 
-Record a small benchmark table as part of the kata output comparing pipelined vs non-pipelined workloads using `:timer.tc/1`.
+Record a small benchmark table as part of the kata output comparing pipelined vs non-pipelined workloads using your language's timing utilities (`:timer.tc/1` in Elixir, `performance.now()` in Node.js).

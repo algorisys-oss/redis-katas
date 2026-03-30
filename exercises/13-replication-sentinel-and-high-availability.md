@@ -53,12 +53,12 @@ These are sent to Sentinel instances (default port 26379), not to Redis data nod
 
 ## Live coding
 
-The `RedisKatas.HighAvailability` module provides inspection commands that work against the running Redis instance. Use the live playground demos:
+Both backends include a high-availability module with inspection commands that work against the running Redis instance. Use the live playground demos:
 
 1. **Replication status** — run `INFO replication` and `ROLE` to see the current node's role and connected replicas
 2. **Sentinel readiness** — attempt `SENTINEL MASTERS` to check whether Sentinel is configured (gracefully reports if not available)
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.HighAvailability.replication_info()
@@ -66,6 +66,20 @@ RedisKatas.HighAvailability.replication_info()
 
 RedisKatas.HighAvailability.sentinel_masters()
 # => {:error, "Sentinel not configured"} on standalone instances
+```
+
+### Node.js
+
+```ts
+import * as ha from "./src/high-availability.js";
+await ha.replicationInfo();
+// => "# Replication\nrole:master\n..."
+
+await ha.role();
+// => ["master", ...]
+
+await ha.sentinelMasters();
+// => { error: "Sentinel not configured in this environment: ..." }
 ```
 
 Note: the default Docker Compose setup runs a single Redis node. To fully exercise replication and failover, extend the compose file with a replica and Sentinel instances.

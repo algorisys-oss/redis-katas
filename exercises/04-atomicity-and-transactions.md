@@ -7,7 +7,7 @@ See how Redis handles concurrent updates and how to prevent lost work.
 ## Prerequisites
 
 - you understand strings and counters
-- you can run multiple Elixir tasks or processes
+- you can run concurrent tasks or processes
 
 ## Technical explanation
 
@@ -42,16 +42,24 @@ If `EXEC` returns `nil`, the caller must retry the entire `WATCH`/read/`MULTI`/`
 
 ## Live coding
 
-The `RedisKatas.Atomicity` module demonstrates both the problem and the solution. Use the live playground demos:
+Both backends include an atomicity module that demonstrates both the problem and the solution. Use the live playground demos:
 
 1. **Naive update** — two concurrent clients read the same inventory value, both decrement, and one update is lost
 2. **Watch and retry** — `WATCH` detects the conflict and the transaction returns `nil`, signaling the caller to retry
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.Atomicity.naive_decrement_race("inventory:item-1")
 RedisKatas.Atomicity.watch_conflict_demo("inventory:item-1")
+```
+
+### Node.js
+
+```ts
+import * as atomicity from "./src/atomicity.js";
+await atomicity.naiveRaceCondition();
+await atomicity.watchConflict();
 ```
 
 ## Validation

@@ -35,11 +35,11 @@ This kata brings together topics such as:
 - `LRANGE jobs 0 -1` — inspect the current queue contents
 - `LLEN jobs` — check the queue depth
 
-### Elixir modules involved
+### Backend modules involved
 
-- `RedisKatas.Capstone.enqueue_job/1` — push a job ID onto the queue
-- `RedisKatas.Capstone.dequeue_job/0` — pop the next job
-- `RedisKatas.Capstone.list_jobs/0` — inspect the queue
+- `enqueue_job` / `enqueueJob` — push a job ID onto the queue
+- `dequeue_job` / `dequeueJob` — pop the next job
+- `list_jobs` / `listJobs` — inspect the queue
 
 ### Design discussion: extending with reliability
 
@@ -73,11 +73,11 @@ The basic `LPUSH`/`RPOP` pattern loses jobs if a worker crashes after dequeue. A
 - `SET cache:user:42 json EX 60` — populate with a 60-second TTL
 - `DEL cache:user:42` — invalidate on update
 
-### Elixir modules involved
+### Backend modules involved
 
-- `RedisKatas.Capstone.refresh_user_cache/1` — invalidate and re-populate
-- `RedisKatas.Caching.fetch_user/1` — cache-aside read with fallback
-- `RedisKatas.Caching.invalidate_user/1` — delete the cached entry
+- `refresh_user_cache` / `refreshCachedUser` — invalidate and re-populate
+- `fetch_user` / `cacheGet` — cache-aside read with fallback
+- `invalidate_user` / `cacheInvalidate` — delete the cached entry
 
 ### Design discussion: consistency patterns
 
@@ -94,12 +94,12 @@ The basic `LPUSH`/`RPOP` pattern loses jobs if a worker crashes after dequeue. A
 
 ## Live coding
 
-The `RedisKatas.Capstone` module provides both capstone workflows. Use the live playground demos:
+Both backends provide capstone modules with both workflows. Use the live playground demos:
 
 1. **Job queue capstone** — enqueue a job, inspect the queue, and dequeue it
 2. **Cache consistency capstone** — populate cache, read it, invalidate, and observe the re-population
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 # Job queue
@@ -114,6 +114,23 @@ RedisKatas.Capstone.refresh_user_cache(42)
 # => {:ok, %{source: :origin, value: %{id: 42, name: "Rajesh", ...}}}
 RedisKatas.Caching.fetch_user(42)
 # => {:ok, %{source: :cache, value: ...}}  (cache hit)
+```
+
+### Node.js
+
+```ts
+import * as capstone from "./src/capstone.js";
+import { sourceUser } from "./src/caching.js";
+
+// Job queue
+await capstone.enqueueJob("job-42");
+await capstone.listJobs();
+// => ["job-42"]
+await capstone.dequeueJob();
+// => "job-42"
+
+// Cache consistency
+await capstone.refreshCachedUser(42, sourceUser(42), 60);
 ```
 
 ## Validation

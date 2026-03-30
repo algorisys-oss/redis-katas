@@ -7,7 +7,7 @@ Compare transient messaging with replayable event processing in Redis.
 ## Prerequisites
 
 - you understand lists and basic queue ideas
-- you can run multiple Elixir processes
+- you can run concurrent tasks or processes
 
 ## Technical explanation
 
@@ -56,12 +56,12 @@ Allow multiple consumers to divide work on a stream:
 
 ## Live coding
 
-The `RedisKatas.Messaging` module implements both patterns. Use the live playground demos:
+Both backends implement both patterns in a messaging module. Use the live playground demos:
 
 1. **Pub/Sub event** — subscribe to a channel, publish a message, and receive it in the same flow
 2. **Stream event** — append an entry with `XADD` and read it back with `XREAD`
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.Messaging.publish_and_receive("feed:updates", "score changed")
@@ -72,6 +72,20 @@ RedisKatas.Messaging.append_event("events", ["type", "score-updated", "user", "4
 
 RedisKatas.Messaging.read_events("events", "0-0")
 # => {:ok, [...entries...]}
+```
+
+### Node.js
+
+```ts
+import * as messaging from "./src/messaging.js";
+await messaging.subscribeAndReceive("feed:updates", "score changed");
+// => { published: 1, received: "score changed" }
+
+await messaging.streamAdd("events", { type: "score-updated", user: "42" });
+// => "1710..."  (auto-generated stream ID)
+
+await messaging.streamRead("events", "0-0");
+// => [[...entries...]]
 ```
 
 ## Validation

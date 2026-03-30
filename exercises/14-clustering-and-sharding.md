@@ -51,12 +51,12 @@ When a client sends a command to the wrong node:
 
 ## Live coding
 
-The `RedisKatas.Cluster` module provides slot inspection without requiring a running cluster. Use the live playground demos:
+Both backends include a cluster module with slot inspection that works without requiring a running cluster. Use the live playground demos:
 
 1. **Cluster capability** — run `CLUSTER INFO` to check whether the current node is cluster-enabled (gracefully handles standalone mode)
 2. **Slot preview** — calculate the hash slot for any key locally using CRC16, including hash tag extraction
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.Cluster.cluster_info()
@@ -70,6 +70,23 @@ RedisKatas.Cluster.keyslot("user:{42}:profile")
 
 RedisKatas.Cluster.keyslot("user:{42}:sessions")
 # => {:ok, 13784}  (same slot — colocated!)
+```
+
+### Node.js
+
+```ts
+import * as cluster from "./src/cluster.js";
+await cluster.clusterInfo();
+// => { error: "Cluster mode not enabled in this environment: ..." }
+
+cluster.keyslot("cart:42");
+// => 9189
+
+cluster.keyslot("user:{42}:profile");
+// => 13784
+
+cluster.keyslot("user:{42}:sessions");
+// => 13784  (same slot — colocated!)
 ```
 
 Note: the default Docker Compose runs a single Redis node. The slot calculations work locally to demonstrate the concept. To fully exercise clustering, extend the compose file with a multi-node cluster.

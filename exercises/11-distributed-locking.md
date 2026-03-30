@@ -31,16 +31,26 @@ The Redlock author's response emphasizes that the algorithm is safe under reason
 
 ## Live coding
 
-The `RedisKatas.DistributedLock` module simulates multi-node acquisition using namespaced keys on a single Redis instance. Use the live playground demos:
+Both backends include a distributed lock module that simulates multi-node acquisition using namespaced keys on a single Redis instance. Use the live playground demos:
 
 1. **Quorum acquisition** — attempt `SET NX EX` on three logical nodes and count successes
 2. **Partial failure** — one node has a conflicting token; the quorum fails and partial locks are cleaned up
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.DistributedLock.acquire_quorum("job-42", "token-abc", 10, ["node-a", "node-b", "node-c"])
 RedisKatas.DistributedLock.cleanup_partial("job-42", ["node-a", "node-b", "node-c"])
+```
+
+### Node.js
+
+```ts
+import * as dl from "./src/distributed-lock.js";
+await dl.acquireQuorum("lock:job-42", "token-abc", 10, ["node-a", "node-b", "node-c"]);
+// => { results: [...], quorum: 3, acquired: true }
+
+await dl.releaseAll("lock:job-42", ["node-a", "node-b", "node-c"]);
 ```
 
 ## Validation

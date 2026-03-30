@@ -21,16 +21,31 @@ This kata covers:
 
 ## Live coding
 
-The `RedisKatas.Reliability` module demonstrates workflow state tracking and idempotency. Use the live playground demos:
+Both backends include a reliability module that demonstrates workflow state tracking and idempotency. Use the live playground demos:
 
 1. **Retry after failure** — set workflow state to "started", simulate a crash, then set state to "retrying" and observe both keys
 2. **Idempotency key** — claim a request ID with `SET NX`; the second attempt fails, proving the guard works
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.Reliability.retry_workflow("order-42")
 RedisKatas.Reliability.claim_idempotency("req-abc", 300)
+```
+
+### Node.js
+
+```ts
+import * as reliability from "./src/reliability.js";
+await reliability.setStage("order-42", "started");
+await reliability.getStage("order-42");
+// => "started"
+
+await reliability.claimIdempotency("req-abc", 300);
+// => true  (first claim)
+
+await reliability.claimIdempotency("req-abc", 300);
+// => false  (already claimed)
 ```
 
 ## Validation

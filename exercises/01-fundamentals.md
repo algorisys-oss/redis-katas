@@ -2,7 +2,7 @@
 
 ## Objective
 
-Learn how Redis behaves as an in-memory key-value store and connect to it from Elixir.
+Learn how Redis behaves as an in-memory key-value store and connect to it from application code.
 
 ## Technical explanation
 
@@ -19,7 +19,7 @@ This exercise introduces:
 
 ## Getting started with redis-cli
 
-Before writing Elixir code, explore Redis directly through the CLI:
+Before writing application code, explore Redis directly through the CLI:
 
 ```bash
 docker compose up -d redis
@@ -46,16 +46,16 @@ SCAN 0 COUNT 10
 
 ## Live coding
 
-The Elixir backend provides a `RedisKatas.Fundamentals` module that wraps these operations. Run the live playground demos to see each operation executed through the backend.
+Both backends provide a fundamentals module that wraps these operations. Run the live playground demos to see each operation executed through the backend.
 
 Available operations:
 
-1. `RedisKatas.Fundamentals.set(key, value)` and `get(key)` for basic reads and writes
-2. `RedisKatas.Fundamentals.incr(key)` for atomic counters
-3. `RedisKatas.Fundamentals.set_with_ttl(key, value, ttl_seconds)` and `ttl(key)` for expiring keys
-4. `RedisKatas.Fundamentals.delete(key)` for cleanup
+1. `set(key, value)` and `get(key)` for basic reads and writes
+2. `incr(key)` for atomic counters
+3. `setWithTtl(key, value, ttlSeconds)` / `set_with_ttl(key, value, ttl_seconds)` and `ttl(key)` for expiring keys
+4. `del(key)` / `delete(key)` for cleanup
 
-Use the live playground panel to run each demo against the running Elixir backend and observe the results in the console.
+Use the live playground panel to run each demo against either backend and observe the results in the console.
 
 ## Suggested commands
 
@@ -65,15 +65,13 @@ From the repository root:
 docker compose up -d redis
 ```
 
-From the Elixir app:
+### Elixir
 
 ```bash
 cd elixir/redis-katas
 mix deps.get
 iex -S mix
 ```
-
-Then try:
 
 ```elixir
 RedisKatas.ping()
@@ -83,6 +81,24 @@ RedisKatas.Fundamentals.incr("visits")
 RedisKatas.Fundamentals.set_with_ttl("flash", "soon-gone", 5)
 RedisKatas.Fundamentals.ttl("flash")
 RedisKatas.Fundamentals.delete("greeting")
+```
+
+### Node.js
+
+```bash
+cd nodejs/redis-katas
+npm install
+npm run dev
+```
+
+```ts
+import * as fundamentals from "./src/fundamentals.js";
+await fundamentals.set("greeting", "hello");
+await fundamentals.get("greeting");
+await fundamentals.incr("visits");
+await fundamentals.setWithTtl("flash", "soon-gone", 5);
+await fundamentals.ttl("flash");
+await fundamentals.del("greeting");
 ```
 
 ## Validation

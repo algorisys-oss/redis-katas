@@ -7,7 +7,7 @@ Model application data intentionally in Redis using predictable keys and access 
 ## Prerequisites
 
 - you understand the core Redis data structures
-- you can set and retrieve data from Elixir
+- you can set and retrieve data from application code
 
 ## Technical explanation
 
@@ -51,12 +51,12 @@ The delete path must clean up both structures:
 
 ## Live coding
 
-The `RedisKatas.Modeling` module implements this pattern. Use the live playground demos:
+Both backends implement this pattern in a modeling module. Use the live playground demos:
 
 1. **Session model** — store a session hash, index it by user, and set a TTL
 2. **Cart lookup** — model a shopping cart as a hash keyed by user
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.Modeling.store_session("abc", %{"user_id" => "42", "status" => "active"}, 3600)
@@ -64,6 +64,17 @@ RedisKatas.Modeling.fetch_session("abc")
 RedisKatas.Modeling.fetch_user_sessions("42")
 RedisKatas.Modeling.session_ttl("abc")
 RedisKatas.Modeling.delete_session("abc", "42")
+```
+
+### Node.js
+
+```ts
+import * as modeling from "./src/modeling.js";
+await modeling.storeSession("abc", "42", "active", 3600);
+await modeling.fetchSession("abc");
+await modeling.userSessions("42");
+await modeling.sessionTtl("abc");
+await modeling.deleteSession("abc", "42");
 ```
 
 ## Validation

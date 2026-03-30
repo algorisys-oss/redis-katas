@@ -7,7 +7,7 @@ Learn the main Redis data structures and choose them based on behavior, not habi
 ## Prerequisites
 
 - Redis is running through Docker Compose
-- the Elixir app dependencies are installed
+- your backend dependencies are installed (Elixir or Node.js)
 - you are comfortable with the fundamentals kata
 
 ## Technical explanation
@@ -75,15 +75,15 @@ The goal is not only to know the commands, but to understand what each structure
 
 ## Live coding
 
-The `RedisKatas.DataStructures` module exposes operations for each structure. Use the live playground to run each demo against the backend:
+Both backends expose a data structures module with operations for each structure. Use the live playground to run each demo against the backend:
 
 1. **Queue with a list** — push jobs and read them back in order
 2. **Unique members with a set** — add duplicates and watch them collapse
 3. **Ranking with a sorted set** — attach scores and read the leaderboard with `WITHSCORES`
 
-Each demo calls the Elixir backend, which executes the Redis commands and returns real output.
+Each demo calls the backend, which executes the Redis commands and returns real output.
 
-Suggested mini-features to explore in `iex`:
+### Elixir
 
 ```elixir
 # Lists (queue)
@@ -105,6 +105,32 @@ RedisKatas.DataStructures.top_scores("leaderboard", 5)
 RedisKatas.DataStructures.profile_put("user:42", ["name", "Rajesh", "role", "student"])
 RedisKatas.DataStructures.profile_get("user:42", "name")
 RedisKatas.DataStructures.profile_all("user:42")
+```
+
+### Node.js
+
+```ts
+import * as ds from "./src/data-structures.js";
+
+// Lists (queue)
+await ds.pushRecentJob("jobs", "job-1");
+await ds.pushRecentJob("jobs", "job-2");
+await ds.listJobs("jobs");
+
+// Sets (unique tags)
+await ds.addTag("tags", "redis");
+await ds.addTag("tags", "redis");   // duplicate ignored
+await ds.listTags("tags");
+
+// Sorted sets (leaderboard)
+await ds.recordScore("leaderboard", "alice", 10);
+await ds.recordScore("leaderboard", "bob", 20);
+await ds.topScores("leaderboard", 5);
+
+// Hashes (profile)
+await ds.profilePut("user:42", { name: "Rajesh", role: "student" });
+await ds.profileGet("user:42", "name");
+await ds.profileAll("user:42");
 ```
 
 ## Validation

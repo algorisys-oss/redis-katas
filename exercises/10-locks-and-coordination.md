@@ -50,12 +50,12 @@ Two separate commands (`GET` + `DEL`) create a race: between the `GET` and the `
 
 ## Live coding
 
-The `RedisKatas.Lock` module implements acquire and release with token validation. Use the live playground demos:
+Both backends include a lock module that implements acquire and release with token validation. Use the live playground demos:
 
 1. **Acquire a lock** — `SET NX EX` with a unique token and inspect the TTL
 2. **Safe unlock** — the Lua script checks the token before deleting the key
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.Lock.acquire("lock:job-42", "token-abc", 10)
@@ -69,6 +69,23 @@ RedisKatas.Lock.release("lock:job-42", "token-abc")
 
 RedisKatas.Lock.release("lock:job-42", "wrong-token")
 # => {:ok, 0}  (not released, token mismatch)
+```
+
+### Node.js
+
+```ts
+import * as lock from "./src/lock.js";
+await lock.acquire("lock:job-42", "token-abc", 10);
+// => true
+
+await lock.ttl("lock:job-42");
+// => 10
+
+await lock.release("lock:job-42", "token-abc");
+// => true  (released)
+
+await lock.release("lock:job-42", "wrong-token");
+// => false  (not released, token mismatch)
 ```
 
 ## Validation

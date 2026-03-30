@@ -15,7 +15,7 @@ Explore features that unlock performance or specialized use cases.
 
 Pipelines are not an advanced optimization — they are the default way to talk to Redis when issuing more than one command. A pipeline sends all commands at once and reads all replies together, eliminating per-command network latency.
 
-In Elixir, use `Redix.pipeline!/2`:
+In Elixir, use `Redix.pipeline!/2`. In Node.js, use `redis.pipeline()` from ioredis:
 
 ```elixir
 Redix.pipeline!(conn, [
@@ -24,6 +24,15 @@ Redix.pipeline!(conn, [
   ["GET", "a"]
 ])
 # => ["OK", 1, "1"]
+```
+
+```ts
+const pipe = redis.pipeline();
+pipe.set("a", "1");
+pipe.incr("visits");
+pipe.get("a");
+const results = await pipe.exec();
+// => [[null, "OK"], [null, 1], [null, "1"]]
 ```
 
 Pipelines do not make commands atomic. They just batch the network I/O. For atomicity, use `MULTI`/`EXEC` or Lua.
@@ -64,12 +73,12 @@ Note: geospatial indexes use sorted sets internally, so all sorted set commands 
 
 ## Live coding
 
-The `RedisKatas.Advanced` module provides focused examples. Use the live playground demos:
+Both backends include an advanced module with focused examples. Use the live playground demos:
 
 1. **Pipeline commands** — batch `SET`, `INCR`, and `GET` into a single round-trip
 2. **HyperLogLog** — estimate unique visitors with `PFADD`/`PFCOUNT`
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.Advanced.pipeline_basics()
@@ -83,6 +92,24 @@ RedisKatas.Advanced.set_bitmap_flag("daily:2024-01-15", 42)
 
 RedisKatas.Advanced.bitmap_flag("daily:2024-01-15", 42)
 # => {:ok, 1}
+```
+
+### Node.js
+
+```ts
+import * as advanced from "./src/advanced.js";
+await advanced.pipeline([["SET", "a", "1"], ["INCR", "visits"], ["GET", "a"]]);
+// => [[null, "OK"], [null, 1], [null, "1"]]
+
+await advanced.hyperLogLogAdd("unique-users", "alice", "bob", "alice");
+await advanced.hyperLogLogCount("unique-users");
+// => 2
+
+await advanced.setBit("daily:2024-01-15", 42, 1);
+// => 0  (previous bit value)
+
+await advanced.getBit("daily:2024-01-15", 42);
+// => 1
 ```
 
 ## Validation
@@ -102,4 +129,4 @@ RedisKatas.Advanced.bitmap_flag("daily:2024-01-15", 42)
 
 ## Stretch goal
 
-Measure the difference between pipelined and non-pipelined command execution using `:timer.tc/1`.
+Measure the difference between pipelined and non-pipelined command execution using your language's timing utilities (`:timer.tc/1` in Elixir, `performance.now()` in Node.js).

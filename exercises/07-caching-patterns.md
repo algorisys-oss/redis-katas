@@ -22,12 +22,12 @@ This kata covers:
 
 ## Live coding
 
-The `RedisKatas.Caching` module implements a cache-aside pattern with a stubbed data source (no PostgreSQL required). Use the live playground demos:
+Both backends implement a cache-aside pattern with a stubbed data source (no PostgreSQL required). Use the live playground demos:
 
 1. **Cache miss** — `GET` returns nil, the backend fetches from the source, and populates the cache with a 60-second TTL
 2. **Cache hit** — the second read returns directly from Redis without touching the source
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.Caching.fetch_user(42)
@@ -39,7 +39,24 @@ RedisKatas.Caching.fetch_user(42)
 RedisKatas.Caching.invalidate_user(42)
 ```
 
-The stubbed source function (`source_user/1`) simulates a database lookup. In production, this would be a PostgreSQL query or an API call.
+### Node.js
+
+```ts
+import * as caching from "./src/caching.js";
+await caching.cacheGet("cache:user:42");
+// => null (miss)
+
+caching.sourceUser(42);
+// => { id: 42, name: "Rajesh", role: "student" }
+
+await caching.cacheSet("cache:user:42", JSON.stringify(caching.sourceUser(42)), 60);
+await caching.cacheGet("cache:user:42");
+// => '{"id":42,"name":"Rajesh","role":"student"}' (hit)
+
+await caching.cacheInvalidate("cache:user:42");
+```
+
+The stubbed source function (`sourceUser` / `source_user`) simulates a database lookup. In production, this would be a PostgreSQL query or an API call.
 
 ## Validation
 

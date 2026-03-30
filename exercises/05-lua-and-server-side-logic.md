@@ -89,12 +89,12 @@ This kata uses `EVAL` for simplicity since it works on all Redis versions, but p
 
 ## Live coding
 
-The `RedisKatas.Lua` module includes two complete Lua scripts. Use the live playground demos:
+Both backends include a Lua module with two complete scripts. Use the live playground demos:
 
 1. **Rate limiter script** — increment a counter, set its TTL on first use, and reject requests after the limit
 2. **Stock decrement script** — guard against negative stock and atomically decrement
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.Lua.rate_limit("api:user-42", 5, 60)
@@ -107,6 +107,20 @@ RedisKatas.Lua.decrement_stock("inventory:item-1", 1)
 # => {:ok, ["ok", 4]}  or {:ok, ["error", 0]}
 ```
 
+### Node.js
+
+```ts
+import * as lua from "./src/lua.js";
+await lua.rateLimiter("api:user-42", 5, 60);
+// => [1, 1, 60]  (allowed=1, count=1, ttl=60)
+
+await lua.rateLimiter("api:user-42", 5, 60);
+// => [1, 2, 59]  (allowed=1, count=2, ttl=59)
+
+await lua.stockDecrement("inventory:item-1", 1);
+// => ["ok", 4]  or ["error", 0]
+```
+
 ## Validation
 
 - one script call performs the whole operation
@@ -116,7 +130,7 @@ RedisKatas.Lua.decrement_stock("inventory:item-1", 1)
 ## Failure modes and tradeoffs
 
 - scripts can become hard to maintain if they grow too large
-- debugging is harder than plain Elixir logic; use `redis.log()` inside scripts for visibility
+- debugging is harder than plain application logic; use `redis.log()` inside scripts for visibility
 - long-running scripts block Redis for all other clients (Redis is single-threaded)
 - all keys accessed by a script should be declared in `KEYS` — this is required for cluster compatibility
 - server-side logic should stay focused and well documented

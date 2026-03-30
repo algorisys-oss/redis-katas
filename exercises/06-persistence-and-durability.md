@@ -42,12 +42,12 @@ This kata covers:
 
 ## Live coding
 
-The `RedisKatas.Persistence` module provides inspection and snapshot operations. Use the live playground demos:
+Both backends include a persistence module with inspection and snapshot operations. Use the live playground demos:
 
 1. **Inspect persistence** — read `appendonly` and `save` configuration from the running Redis instance
 2. **Save snapshot** — write data, trigger a `SAVE`, compare `LASTSAVE` timestamps, and confirm the key persisted
 
-Available operations in `iex`:
+### Elixir
 
 ```elixir
 RedisKatas.Persistence.config()
@@ -55,6 +55,17 @@ RedisKatas.Persistence.config()
 
 RedisKatas.Persistence.save_snapshot("test:key", "hello")
 # => {:ok, %{before: 1710..., after: 1710..., value: "hello"}}
+```
+
+### Node.js
+
+```ts
+import * as persistence from "./src/persistence.js";
+await persistence.inspectPersistence();
+// => { appendonly: ["appendonly", "yes"], save: ["save", "..."] }
+
+await persistence.saveSnapshot();
+// => { before: 1710..., saveResult: "OK", after: 1710... }
 ```
 
 ## Validation
