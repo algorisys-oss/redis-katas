@@ -1,5 +1,7 @@
 # Exercise 01: Redis Fundamentals
 
+[Next: Data Structures →](02-data-structures.md)
+
 ## Objective
 
 Learn how Redis behaves as an in-memory key-value store and connect to it from application code.
@@ -118,3 +120,7 @@ await fundamentals.del("greeting");
 ## Stretch goal
 
 Explore `MSET` and `MGET` for batch writes and reads and observe how they reduce round-trips compared to individual `SET`/`GET` calls.
+
+---
+
+[Next: Data Structures →](02-data-structures.md)

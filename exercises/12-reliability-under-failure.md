@@ -1,5 +1,7 @@
 # Exercise 12: Reliability Under Failure
 
+[← Distributed Locking](11-distributed-locking.md) | [Next: Replication, Sentinel, and HA →](13-replication-sentinel-and-high-availability.md)
+
 ## Objective
 
 Make failure handling a first-class part of the Redis learning path, with a focus on idempotency patterns.
@@ -64,3 +66,7 @@ await reliability.claimIdempotency("req-abc", 300);
 ## Stretch goal
 
 Build a multi-step workflow where each step records its completion in Redis, and demonstrate safe resumption after a mid-workflow crash.
+
+---
+
+[← Distributed Locking](11-distributed-locking.md) | [Next: Replication, Sentinel, and HA →](13-replication-sentinel-and-high-availability.md)

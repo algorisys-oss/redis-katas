@@ -1,5 +1,7 @@
 # Exercise 04: Atomicity and Transactions
 
+[← Modeling](03-modeling.md) | [Next: Lua and Server-Side Logic →](05-lua-and-server-side-logic.md)
+
 ## Objective
 
 See how Redis handles concurrent updates and how to prevent lost work.
@@ -79,3 +81,7 @@ await atomicity.watchConflict();
 ## Stretch goal
 
 Compare the transaction implementation with a Lua script for the same use case.
+
+---
+
+[← Modeling](03-modeling.md) | [Next: Lua and Server-Side Logic →](05-lua-and-server-side-logic.md)

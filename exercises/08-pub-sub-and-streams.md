@@ -1,5 +1,7 @@
 # Exercise 08: Pub/Sub and Streams
 
+[← Caching Patterns](07-caching-patterns.md) | [Next: Advanced Redis Features →](09-advanced-redis-features.md)
+
 ## Objective
 
 Compare transient messaging with replayable event processing in Redis.
@@ -105,3 +107,7 @@ await messaging.streamRead("events", "0-0");
 ## Stretch goal
 
 Simulate a consumer restart and recover pending messages from a stream group using `XPENDING` and `XCLAIM`.
+
+---
+
+[← Caching Patterns](07-caching-patterns.md) | [Next: Advanced Redis Features →](09-advanced-redis-features.md)

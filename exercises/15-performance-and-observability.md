@@ -1,5 +1,7 @@
 # Exercise 15: Performance and Observability
 
+[← Clustering and Sharding](14-clustering-and-sharding.md) | [Next: Capstone Scenarios →](16-capstone-scenarios.md)
+
 ## Objective
 
 Measure Redis behavior and learn how to reason about performance problems.
@@ -119,3 +121,7 @@ await observability.slowlogGet(5);
 ## Stretch goal
 
 Record a small benchmark table as part of the kata output comparing pipelined vs non-pipelined workloads using your language's timing utilities (`:timer.tc/1` in Elixir, `performance.now()` in Node.js).
+
+---
+
+[← Clustering and Sharding](14-clustering-and-sharding.md) | [Next: Capstone Scenarios →](16-capstone-scenarios.md)

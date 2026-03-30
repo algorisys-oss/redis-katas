@@ -1,5 +1,7 @@
 # Exercise 14: Clustering and Sharding
 
+[← Replication, Sentinel, and HA](13-replication-sentinel-and-high-availability.md) | [Next: Performance and Observability →](15-performance-and-observability.md)
+
 ## Objective
 
 Learn how Redis distributes data across multiple nodes and what this changes for clients.
@@ -108,3 +110,7 @@ Note: the default Docker Compose runs a single Redis node. The slot calculations
 ## Stretch goal
 
 Design a set of keys for a user feature (profile, sessions, cart) using hash tags and verify they all land in the same slot.
+
+---
+
+[← Replication, Sentinel, and HA](13-replication-sentinel-and-high-availability.md) | [Next: Performance and Observability →](15-performance-and-observability.md)

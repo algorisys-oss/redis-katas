@@ -1,5 +1,7 @@
 # Exercise 02: Data Structures
 
+[← Fundamentals](01-fundamentals.md) | [Next: Modeling →](03-modeling.md)
+
 ## Objective
 
 Learn the main Redis data structures and choose them based on behavior, not habit.
@@ -151,3 +153,7 @@ await ds.profileAll("user:42");
 ## Stretch goal
 
 Build a small comparison table in the kata notes showing why each data structure was chosen for its example.
+
+---
+
+[← Fundamentals](01-fundamentals.md) | [Next: Modeling →](03-modeling.md)

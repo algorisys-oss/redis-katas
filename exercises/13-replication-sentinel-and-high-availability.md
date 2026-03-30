@@ -1,5 +1,7 @@
 # Exercise 13: Replication, Sentinel, and High Availability
 
+[← Reliability Under Failure](12-reliability-under-failure.md) | [Next: Clustering and Sharding →](14-clustering-and-sharding.md)
+
 ## Objective
 
 Introduce Redis topologies used for replication and failover.
@@ -101,3 +103,7 @@ Note: the default Docker Compose setup runs a single Redis node. To fully exerci
 ## Stretch goal
 
 Add a client reconnect strategy and document its limits.
+
+---
+
+[← Reliability Under Failure](12-reliability-under-failure.md) | [Next: Clustering and Sharding →](14-clustering-and-sharding.md)

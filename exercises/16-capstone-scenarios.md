@@ -1,5 +1,7 @@
 # Exercise 16: Capstone Scenarios
 
+[← Performance and Observability](15-performance-and-observability.md)
+
 ## Objective
 
 Combine multiple Redis techniques into realistic, production-shaped exercises.
@@ -148,3 +150,7 @@ await capstone.refreshCachedUser(42, sourceUser(42), 60);
 ## Stretch goal
 
 Add observability to both capstones: use `INCR` counters (e.g., `stats:enqueue`, `stats:dequeue`, `stats:cache-hit`, `stats:cache-miss`) to track operational metrics, and inspect them with `MGET`.
+
+---
+
+[← Performance and Observability](15-performance-and-observability.md)

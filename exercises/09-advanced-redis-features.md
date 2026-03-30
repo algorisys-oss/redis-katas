@@ -1,5 +1,7 @@
 # Exercise 09: Advanced Redis Features
 
+[← Pub/Sub and Streams](08-pub-sub-and-streams.md) | [Next: Locks and Coordination →](10-locks-and-coordination.md)
+
 ## Objective
 
 Explore features that unlock performance or specialized use cases.
@@ -130,3 +132,7 @@ await advanced.getBit("daily:2024-01-15", 42);
 ## Stretch goal
 
 Measure the difference between pipelined and non-pipelined command execution using your language's timing utilities (`:timer.tc/1` in Elixir, `performance.now()` in Node.js).
+
+---
+
+[← Pub/Sub and Streams](08-pub-sub-and-streams.md) | [Next: Locks and Coordination →](10-locks-and-coordination.md)

@@ -1,5 +1,7 @@
 # Exercise 07: Caching Patterns
 
+[← Persistence and Durability](06-persistence-and-durability.md) | [Next: Pub/Sub and Streams →](08-pub-sub-and-streams.md)
+
 ## Objective
 
 Use Redis as a cache and coordination layer while keeping shared data consistent.
@@ -74,3 +76,7 @@ The stubbed source function (`sourceUser` / `source_user`) simulates a database 
 ## Stretch goal
 
 Add instrumentation to count cache hits, misses, and refreshes.
+
+---
+
+[← Persistence and Durability](06-persistence-and-durability.md) | [Next: Pub/Sub and Streams →](08-pub-sub-and-streams.md)

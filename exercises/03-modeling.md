@@ -1,5 +1,7 @@
 # Exercise 03: Modeling
 
+[← Data Structures](02-data-structures.md) | [Next: Atomicity and Transactions →](04-atomicity-and-transactions.md)
+
 ## Objective
 
 Model application data intentionally in Redis using predictable keys and access patterns.
@@ -93,3 +95,7 @@ await modeling.deleteSession("abc", "42");
 ## Stretch goal
 
 Document how the same feature would coordinate PostgreSQL-backed shared data with Redis indexes or caches, and identify the consistency risks.
+
+---
+
+[← Data Structures](02-data-structures.md) | [Next: Atomicity and Transactions →](04-atomicity-and-transactions.md)

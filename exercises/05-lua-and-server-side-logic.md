@@ -1,5 +1,7 @@
 # Exercise 05: Lua and Server-Side Logic
 
+[← Atomicity and Transactions](04-atomicity-and-transactions.md) | [Next: Persistence and Durability →](06-persistence-and-durability.md)
+
 ## Objective
 
 Move multi-step logic into Redis so a workflow runs atomically on the server side.
@@ -138,3 +140,7 @@ await lua.stockDecrement("inventory:item-1", 1);
 ## Stretch goal
 
 Benchmark the Lua implementation against a multi-command client implementation to measure the round-trip savings.
+
+---
+
+[← Atomicity and Transactions](04-atomicity-and-transactions.md) | [Next: Persistence and Durability →](06-persistence-and-durability.md)

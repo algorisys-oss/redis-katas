@@ -1,5 +1,7 @@
 # Exercise 11: Distributed Locking
 
+[← Locks and Coordination](10-locks-and-coordination.md) | [Next: Reliability Under Failure →](12-reliability-under-failure.md)
+
 ## Objective
 
 Study distributed locking carefully, including its assumptions and limitations.
@@ -69,3 +71,7 @@ await dl.releaseAll("lock:job-42", ["node-a", "node-b", "node-c"]);
 ## Stretch goal
 
 Compare the exercise with a database-backed lease or a queue-based coordination strategy.
+
+---
+
+[← Locks and Coordination](10-locks-and-coordination.md) | [Next: Reliability Under Failure →](12-reliability-under-failure.md)

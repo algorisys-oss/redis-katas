@@ -1,5 +1,7 @@
 # Exercise 10: Locks and Coordination
 
+[← Advanced Redis Features](09-advanced-redis-features.md) | [Next: Distributed Locking →](11-distributed-locking.md)
+
 ## Objective
 
 Build a Redis-backed lock for coordination in a single Redis deployment.
@@ -104,3 +106,7 @@ await lock.release("lock:job-42", "wrong-token");
 ## Stretch goal
 
 Add lock renewal (`EXPIRE` or `PEXPIRE` to extend the lease) and discuss the new failure cases it introduces (renewal failure while holding the lock, renewal arriving after expiry).
+
+---
+
+[← Advanced Redis Features](09-advanced-redis-features.md) | [Next: Distributed Locking →](11-distributed-locking.md)

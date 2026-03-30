@@ -1,5 +1,7 @@
 # Exercise 06: Persistence and Durability
 
+[← Lua and Server-Side Logic](05-lua-and-server-side-logic.md) | [Next: Caching Patterns →](07-caching-patterns.md)
+
 ## Objective
 
 Learn what survives a restart in Redis and what configuration choices change that behavior.
@@ -86,3 +88,7 @@ await persistence.saveSnapshot();
 ## Stretch goal
 
 Run the same data flow under different Redis persistence options and compare outcomes using `CONFIG SET`.
+
+---
+
+[← Lua and Server-Side Logic](05-lua-and-server-side-logic.md) | [Next: Caching Patterns →](07-caching-patterns.md)
