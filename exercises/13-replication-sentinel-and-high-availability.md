@@ -72,6 +72,8 @@ RedisKatas.HighAvailability.sentinel_masters()
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as ha from "./src/high-availability.js";
 await ha.replicationInfo();

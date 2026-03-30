@@ -98,6 +98,8 @@ RedisKatas.Advanced.bitmap_flag("daily:2024-01-15", 42)
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as advanced from "./src/advanced.js";
 await advanced.pipeline([["SET", "a", "1"], ["INCR", "visits"], ["GET", "a"]]);

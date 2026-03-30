@@ -76,6 +76,8 @@ RedisKatas.Cluster.keyslot("user:{42}:sessions")
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as cluster from "./src/cluster.js";
 await cluster.clusterInfo();

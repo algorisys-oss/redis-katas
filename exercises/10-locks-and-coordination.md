@@ -75,6 +75,8 @@ RedisKatas.Lock.release("lock:job-42", "wrong-token")
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as lock from "./src/lock.js";
 await lock.acquire("lock:job-42", "token-abc", 10);

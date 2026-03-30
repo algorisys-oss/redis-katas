@@ -37,6 +37,8 @@ RedisKatas.Reliability.claim_idempotency("req-abc", 300)
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as reliability from "./src/reliability.js";
 await reliability.setStage("order-42", "started");

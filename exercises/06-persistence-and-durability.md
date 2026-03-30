@@ -61,6 +61,8 @@ RedisKatas.Persistence.save_snapshot("test:key", "hello")
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as persistence from "./src/persistence.js";
 await persistence.inspectPersistence();

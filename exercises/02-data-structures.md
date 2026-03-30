@@ -104,12 +104,14 @@ RedisKatas.DataStructures.record_score("leaderboard", "bob", 20)
 RedisKatas.DataStructures.top_scores("leaderboard", 5)
 
 # Hashes (profile)
-RedisKatas.DataStructures.profile_put("user:42", ["name", "Rajesh", "role", "student"])
+RedisKatas.DataStructures.profile_put("user:42", %{name: "Rajesh", role: "student"})
 RedisKatas.DataStructures.profile_get("user:42", "name")
 RedisKatas.DataStructures.profile_all("user:42")
 ```
 
 ### Node.js
+
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
 
 ```ts
 import * as ds from "./src/data-structures.js";

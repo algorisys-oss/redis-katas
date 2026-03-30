@@ -58,6 +58,8 @@ RedisKatas.Atomicity.watch_conflict_demo("inventory:item-1")
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as atomicity from "./src/atomicity.js";
 await atomicity.naiveRaceCondition();

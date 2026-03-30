@@ -47,6 +47,8 @@ RedisKatas.DistributedLock.cleanup_partial("job-42", ["node-a", "node-b", "node-
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as dl from "./src/distributed-lock.js";
 await dl.acquireQuorum("lock:job-42", "token-abc", 10, ["node-a", "node-b", "node-c"]);

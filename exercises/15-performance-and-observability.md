@@ -92,6 +92,8 @@ RedisKatas.Observability.recent_slowlog(5)
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as observability from "./src/observability.js";
 await observability.memoryInfo();

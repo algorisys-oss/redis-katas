@@ -61,7 +61,7 @@ Both backends implement this pattern in a modeling module. Use the live playgrou
 ### Elixir
 
 ```elixir
-RedisKatas.Modeling.store_session("abc", %{"user_id" => "42", "status" => "active"}, 3600)
+RedisKatas.Modeling.store_session("abc", %{user_id: "42", status: "active"}, 3600)
 RedisKatas.Modeling.fetch_session("abc")
 RedisKatas.Modeling.fetch_user_sessions("42")
 RedisKatas.Modeling.session_ttl("abc")
@@ -69,6 +69,8 @@ RedisKatas.Modeling.delete_session("abc", "42")
 ```
 
 ### Node.js
+
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
 
 ```ts
 import * as modeling from "./src/modeling.js";

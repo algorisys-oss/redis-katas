@@ -69,7 +69,7 @@ Both backends implement both patterns in a messaging module. Use the live playgr
 RedisKatas.Messaging.publish_and_receive("feed:updates", "score changed")
 # => {:ok, %{published: 1, received: "score changed"}}
 
-RedisKatas.Messaging.append_event("events", ["type", "score-updated", "user", "42"])
+RedisKatas.Messaging.append_event("events", %{type: "score-updated", user: "42"})
 # => {:ok, "1710..."}  (auto-generated stream ID)
 
 RedisKatas.Messaging.read_events("events", "0-0")
@@ -77,6 +77,8 @@ RedisKatas.Messaging.read_events("events", "0-0")
 ```
 
 ### Node.js
+
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
 
 ```ts
 import * as messaging from "./src/messaging.js";

@@ -6,6 +6,12 @@
 
 Learn how Redis behaves as an in-memory key-value store and connect to it from application code.
 
+## What is Redis?
+
+Redis is an in-memory data store that keeps all data in RAM for fast access. Unlike a traditional database that reads from disk, Redis serves requests in microseconds. It supports multiple data types beyond simple strings — lists, sets, sorted sets, hashes, streams, and more — making it useful for caching, queues, counters, real-time leaderboards, and coordination between services.
+
+Redis is single-threaded: it processes one command at a time, which makes individual commands atomic by default. This simplicity is a feature, not a limitation — it eliminates most concurrency bugs at the data layer.
+
 ## Technical explanation
 
 This exercise introduces:
@@ -90,8 +96,15 @@ RedisKatas.Fundamentals.delete("greeting")
 ```bash
 cd nodejs/redis-katas
 npm install
-npm run dev
 ```
+
+Start a REPL to try the modules interactively:
+
+```bash
+node --import tsx --input-type=module
+```
+
+Then paste:
 
 ```ts
 import * as fundamentals from "./src/fundamentals.js";
@@ -101,6 +114,12 @@ await fundamentals.incr("visits");
 await fundamentals.setWithTtl("flash", "soon-gone", 5);
 await fundamentals.ttl("flash");
 await fundamentals.del("greeting");
+```
+
+To start the HTTP server for the playground frontend instead:
+
+```bash
+npm run dev
 ```
 
 ## Validation

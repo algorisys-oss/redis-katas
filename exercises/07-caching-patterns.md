@@ -43,6 +43,8 @@ RedisKatas.Caching.invalidate_user(42)
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as caching from "./src/caching.js";
 await caching.cacheGet("cache:user:42");

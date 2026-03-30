@@ -120,6 +120,8 @@ RedisKatas.Caching.fetch_user(42)
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as capstone from "./src/capstone.js";
 import { sourceUser } from "./src/caching.js";

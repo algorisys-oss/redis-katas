@@ -111,6 +111,8 @@ RedisKatas.Lua.decrement_stock("inventory:item-1", 1)
 
 ### Node.js
 
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
 ```ts
 import * as lua from "./src/lua.js";
 await lua.rateLimiter("api:user-42", 5, 60);
