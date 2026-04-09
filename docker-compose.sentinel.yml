@@ -1,0 +1,106 @@
+# docker-compose.sentinel.yml
+#
+# Spins up a 1-primary / 2-replica / 3-sentinel topology for kata 13
+# (Replication, Sentinel, and High Availability).
+#
+# Usage:
+#   docker compose -f docker-compose.sentinel.yml up -d
+#   docker compose -f docker-compose.sentinel.yml down -v
+#
+# This file is intentionally standalone (does NOT extend docker-compose.yml)
+# so that the project's default single-node Redis on 6379 can keep running
+# undisturbed. Sentinel uses different host ports (6380/6381/6382 for Redis
+# nodes and 26379/26380/26381 for Sentinels).
+#
+# Verify with:
+#   docker exec -it redis-sentinel-primary redis-cli -p 6379 INFO replication
+#   docker exec -it redis-sentinel-1 redis-cli -p 26379 SENTINEL MASTERS
+
+services:
+  primary:
+    image: redis:7.4-alpine
+    container_name: redis-sentinel-primary
+    command: ["redis-server", "--appendonly", "yes", "--port", "6379"]
+    ports:
+      - "6380:6379"
+
+  replica-1:
+    image: redis:7.4-alpine
+    container_name: redis-sentinel-replica-1
+    command: ["redis-server", "--appendonly", "yes", "--port", "6379", "--replicaof", "primary", "6379"]
+    depends_on:
+      - primary
+    ports:
+      - "6381:6379"
+
+  replica-2:
+    image: redis:7.4-alpine
+    container_name: redis-sentinel-replica-2
+    command: ["redis-server", "--appendonly", "yes", "--port", "6379", "--replicaof", "primary", "6379"]
+    depends_on:
+      - primary
+    ports:
+      - "6382:6379"
+
+  sentinel-1:
+    image: redis:7.4-alpine
+    container_name: redis-sentinel-1
+    depends_on:
+      - primary
+      - replica-1
+      - replica-2
+    ports:
+      - "26379:26379"
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        cat <<'CONF' > /etc/sentinel.conf
+        port 26379
+        sentinel monitor mymaster primary 6379 2
+        sentinel down-after-milliseconds mymaster 5000
+        sentinel failover-timeout mymaster 10000
+        sentinel parallel-syncs mymaster 1
+        CONF
+        redis-sentinel /etc/sentinel.conf
+
+  sentinel-2:
+    image: redis:7.4-alpine
+    container_name: redis-sentinel-2
+    depends_on:
+      - primary
+      - replica-1
+      - replica-2
+    ports:
+      - "26380:26379"
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        cat <<'CONF' > /etc/sentinel.conf
+        port 26379
+        sentinel monitor mymaster primary 6379 2
+        sentinel down-after-milliseconds mymaster 5000
+        sentinel failover-timeout mymaster 10000
+        sentinel parallel-syncs mymaster 1
+        CONF
+        redis-sentinel /etc/sentinel.conf
+
+  sentinel-3:
+    image: redis:7.4-alpine
+    container_name: redis-sentinel-3
+    depends_on:
+      - primary
+      - replica-1
+      - replica-2
+    ports:
+      - "26381:26379"
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        cat <<'CONF' > /etc/sentinel.conf
+        port 26379
+        sentinel monitor mymaster primary 6379 2
+        sentinel down-after-milliseconds mymaster 5000
+        sentinel failover-timeout mymaster 10000
+        sentinel parallel-syncs mymaster 1
+        CONF
+        redis-sentinel /etc/sentinel.conf

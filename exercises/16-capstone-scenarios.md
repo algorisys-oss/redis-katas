@@ -1,6 +1,6 @@
 # Exercise 16: Capstone Scenarios
 
-[← Performance and Observability](15-performance-and-observability.md)
+[← Performance and Observability](15-performance-and-observability.md) | [Next: Security and ACLs →](17-security-and-acls.md)
 
 ## Objective
 
@@ -157,4 +157,4 @@ Add observability to both capstones: use `INCR` counters (e.g., `stats:enqueue`,
 
 ---
 
-[← Performance and Observability](15-performance-and-observability.md)
+[← Performance and Observability](15-performance-and-observability.md) | [Next: Security and ACLs →](17-security-and-acls.md)

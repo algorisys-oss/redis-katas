@@ -93,7 +93,90 @@ cluster.keyslot("user:{42}:sessions");
 // => 13784  (same slot — colocated!)
 ```
 
-Note: the default Docker Compose runs a single Redis node. The slot calculations work locally to demonstrate the concept. To fully exercise clustering, extend the compose file with a multi-node cluster.
+### Live walkthrough — bring up a 6-node Redis Cluster
+
+The project ships [`docker-compose.cluster.yml`](../docker-compose.cluster.yml) that spins up 6 Redis nodes. After bringing them up, one command bootstraps the cluster (3 masters + 3 replicas).
+
+```bash
+# from the repo root
+docker compose -f docker-compose.cluster.yml up -d
+
+# one-time bootstrap — creates the cluster and assigns slots
+docker exec -it redis-cluster-node-1 redis-cli --cluster create \
+  redis-cluster-node-1:6379 \
+  redis-cluster-node-2:6379 \
+  redis-cluster-node-3:6379 \
+  redis-cluster-node-4:6379 \
+  redis-cluster-node-5:6379 \
+  redis-cluster-node-6:6379 \
+  --cluster-replicas 1 --cluster-yes
+```
+
+Verify:
+
+```bash
+docker exec -it redis-cluster-node-1 redis-cli -c CLUSTER INFO
+# cluster_enabled:1
+# cluster_state:ok
+# cluster_slots_assigned:16384
+# cluster_known_nodes:6
+
+docker exec -it redis-cluster-node-1 redis-cli -c CLUSTER NODES
+# lists all 6 nodes with their roles and slot ranges
+```
+
+**See a `MOVED` redirection in action**
+
+```bash
+# connect WITHOUT -c (no auto-follow), so we can see the raw MOVED
+docker exec -it redis-cluster-node-1 redis-cli
+
+127.0.0.1:6379> SET cart:42 "items"
+(error) MOVED 9189 172.x.x.x:6379
+
+# connect WITH -c (cluster-aware)
+docker exec -it redis-cluster-node-1 redis-cli -c
+
+127.0.0.1:6379> SET cart:42 "items"
+-> Redirected to slot [9189] located at 172.x.x.x:6379
+OK
+```
+
+**See `CROSSSLOT` for multi-key commands**
+
+```bash
+docker exec -it redis-cluster-node-1 redis-cli -c
+
+127.0.0.1:6379> MSET a 1 b 2 c 3
+(error) CROSSSLOT Keys in request don't hash to the same slot
+
+# fix with hash tags
+127.0.0.1:6379> MSET {user:42}:a 1 {user:42}:b 2 {user:42}:c 3
+OK
+127.0.0.1:6379> MGET {user:42}:a {user:42}:b {user:42}:c
+1) "1"
+2) "2"
+3) "3"
+```
+
+**Verify slot co-location**
+
+```bash
+docker exec -it redis-cluster-node-1 redis-cli -c
+
+127.0.0.1:6379> CLUSTER KEYSLOT {user:42}:a
+(integer) 13784
+127.0.0.1:6379> CLUSTER KEYSLOT {user:42}:b
+(integer) 13784
+127.0.0.1:6379> CLUSTER KEYSLOT {user:42}:c
+(integer) 13784
+```
+
+**Tear down**
+
+```bash
+docker compose -f docker-compose.cluster.yml down -v
+```
 
 ## Validation
 

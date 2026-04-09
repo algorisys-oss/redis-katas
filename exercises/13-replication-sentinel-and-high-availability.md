@@ -86,7 +86,89 @@ await ha.sentinelMasters();
 // => { error: "Sentinel not configured in this environment: ..." }
 ```
 
-Note: the default Docker Compose setup runs a single Redis node. To fully exercise replication and failover, extend the compose file with a replica and Sentinel instances.
+### Live walkthrough — bring up a 1-primary / 2-replica / 3-sentinel topology
+
+The project ships a standalone compose file at [`docker-compose.sentinel.yml`](../docker-compose.sentinel.yml) that spins up the full topology on different host ports so it does not collide with the default single-node Redis on 6379.
+
+```bash
+# from the repo root
+docker compose -f docker-compose.sentinel.yml up -d
+docker compose -f docker-compose.sentinel.yml ps
+```
+
+You should see six containers: `redis-sentinel-primary`, `redis-sentinel-replica-1`, `redis-sentinel-replica-2`, and `redis-sentinel-1`/`-2`/`-3`.
+
+**Verify replication is healthy**
+
+```bash
+docker exec -it redis-sentinel-primary redis-cli INFO replication
+# role:master
+# connected_slaves:2
+# slave0:ip=...,state=online,offset=...
+# slave1:ip=...,state=online,offset=...
+
+docker exec -it redis-sentinel-replica-1 redis-cli INFO replication
+# role:slave
+# master_host:primary
+# master_link_status:up
+```
+
+**Verify Sentinel is monitoring**
+
+```bash
+docker exec -it redis-sentinel-1 redis-cli -p 26379 SENTINEL MASTERS
+# 1) 1) "name"
+#    2) "mymaster"
+#    3) "ip"
+#    4) "172.x.x.x"
+#    5) "port"
+#    6) "6379"
+#    ...
+docker exec -it redis-sentinel-1 redis-cli -p 26379 SENTINEL GET-MASTER-ADDR-BY-NAME mymaster
+# 1) "172.x.x.x"
+# 2) "6379"
+```
+
+**Trigger a failover**
+
+Two ways: politely (`SENTINEL FAILOVER`) or brutally (kill the primary).
+
+```bash
+# brutal — what production failures actually look like
+docker compose -f docker-compose.sentinel.yml stop primary
+
+# wait ~5 seconds for Sentinel to reach quorum on "down"
+sleep 6
+
+docker exec -it redis-sentinel-1 redis-cli -p 26379 SENTINEL GET-MASTER-ADDR-BY-NAME mymaster
+# now points at one of the replicas — that replica was promoted
+
+docker exec -it redis-sentinel-replica-1 redis-cli INFO replication
+# role:master   ← this node was promoted
+
+# bring the old primary back
+docker compose -f docker-compose.sentinel.yml start primary
+sleep 2
+docker exec -it redis-sentinel-primary redis-cli INFO replication
+# role:slave    ← it has rejoined as a replica of the new primary
+```
+
+This is the full end-to-end failover lifecycle: detection → quorum → promotion → reconfiguration → recovery. Watch the Sentinel logs during the failover for the play-by-play:
+
+```bash
+docker logs redis-sentinel-1
+# +sdown master mymaster ...
+# +odown master mymaster ... quorum 2/2
+# +try-failover master mymaster ...
+# +elected-leader master mymaster ...
+# +switch-master mymaster ...
+```
+
+**Tear down**
+
+```bash
+docker compose -f docker-compose.sentinel.yml down -v
+```
 
 ## Validation
 

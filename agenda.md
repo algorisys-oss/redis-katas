@@ -227,6 +227,35 @@ Suggested capstones:
 - distributed lock protected workflow
 - rate limiter with observability and failure testing
 
+### 17. Security and ACLs
+
+Defend Redis against real-world threats.
+
+- network exposure and `protected-mode`
+- `requirepass` (legacy) and the Redis 6+ ACL system
+- least-privilege users: key patterns, command categories, pub/sub channels
+- dangerous commands: disable or rename `FLUSHALL`, `CONFIG`, `MODULE LOAD`
+- TLS fundamentals
+- live coding: set a password, create a restricted ACL user, verify denied commands
+
+### 18. Client-Side Caching
+
+Eliminate network round-trips for hot keys with server-assisted invalidation.
+
+- `CLIENT TRACKING` modes: default (per-key), broadcasting (`BCAST`), `OPTIN`/`OPTOUT`
+- RESP3 push messages vs RESP2 redirect
+- invalidation lifecycle and cache-flush-on-disconnect safety
+- live coding: two-terminal walkthrough showing invalidations flow in real time
+
+### 19. Modules and Extensions
+
+Survey the Redis module ecosystem beyond core.
+
+- RedisJSON, RediSearch (full-text + vector), RedisBloom, RedisTimeSeries
+- Redis Stack image for quick trials
+- operational and licensing reality check (SSPL, Valkey fork)
+- live coding: start a Redis Stack container, try one snippet per module
+
 ## Initial Backend Plan
 
 Start with Elixir for:
