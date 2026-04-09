@@ -81,6 +81,18 @@ await modeling.sessionTtl("abc");
 await modeling.deleteSession("abc", "42");
 ```
 
+### Python
+
+```python
+from src import modeling
+
+modeling.store_session("abc", "42", "active", 3600)
+modeling.fetch_session("abc")
+modeling.user_sessions("42")
+modeling.session_ttl("abc")
+modeling.delete_session("abc", "42")
+```
+
 ## Validation
 
 - keys are easy to inspect and reason about

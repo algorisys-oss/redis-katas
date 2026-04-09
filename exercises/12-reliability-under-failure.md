@@ -80,6 +80,22 @@ await reliability.claimIdempotency("req-abc", 300);
 // => false  (already claimed)
 ```
 
+### Python
+
+```python
+from src import reliability
+
+reliability.set_stage("order-42", "started")
+reliability.get_stage("order-42")
+# => "started"
+
+reliability.claim_idempotency("req-abc", 300)
+# => True  (first claim)
+
+reliability.claim_idempotency("req-abc", 300)
+# => False  (already claimed)
+```
+
 ## Validation
 
 - failures are simulated intentionally

@@ -125,6 +125,21 @@ await lua.stockDecrement("inventory:item-1", 1);
 // => ["ok", 4]  or ["error", 0]
 ```
 
+### Python
+
+```python
+from src import lua
+
+lua.rate_limiter("api:user-42", 5, 60)
+# => [1, 1, 60]  (allowed=1, count=1, ttl=60)
+
+lua.rate_limiter("api:user-42", 5, 60)
+# => [1, 2, 59]
+
+lua.stock_decrement("inventory:item-1", 1)
+# => [b'ok', 4]  or [b'error', 0]
+```
+
 ## Validation
 
 - one script call performs the whole operation

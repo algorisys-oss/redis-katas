@@ -93,6 +93,24 @@ cluster.keyslot("user:{42}:sessions");
 // => 13784  (same slot — colocated!)
 ```
 
+### Python
+
+```python
+from src import cluster
+
+cluster.cluster_info()
+# => {'error': 'Cluster mode not enabled: ...'}
+
+cluster.keyslot("cart:42")
+# => 9189
+
+cluster.keyslot("user:{42}:profile")
+# => 13784
+
+cluster.keyslot("user:{42}:sessions")
+# => 13784  (same slot!)
+```
+
 ### Live walkthrough — bring up a 6-node Redis Cluster
 
 The project ships [`docker-compose.cluster.yml`](../docker-compose.cluster.yml) that spins up 6 Redis nodes. After bringing them up, one command bootstraps the cluster (3 masters + 3 replicas).

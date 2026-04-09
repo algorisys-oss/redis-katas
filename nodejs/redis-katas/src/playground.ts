@@ -512,6 +512,38 @@ return 0
       };
     }
 
+    // ── security and ACLs ──────────────────────────────────────
+    case "security-and-acls/acl-list": {
+      let output: string;
+      try {
+        const acl = await redis.call("ACL", "LIST");
+        output = inspect(acl);
+      } catch (err) {
+        output = `Error: ${(err as Error).message}`;
+      }
+      return { command: "ACL LIST", output };
+    }
+    case "security-and-acls/protected-mode": {
+      const pm = await redis.config("GET", "protected-mode");
+      return { command: "CONFIG GET protected-mode", output: inspect(pm) };
+    }
+
+    // ── client-side caching ──────────────────────────────────
+    case "client-side-caching/tracking-info": {
+      let output: string;
+      try {
+        const info = await redis.call("CLIENT", "TRACKINGINFO");
+        output = inspect(info);
+      } catch (err) {
+        output = `Not available: ${(err as Error).message}`;
+      }
+      return { command: "CLIENT TRACKINGINFO", output };
+    }
+    case "client-side-caching/client-id": {
+      const cid = await redis.call("CLIENT", "ID");
+      return { command: "CLIENT ID", output: inspect(cid) };
+    }
+
     default:
       throw new Error("playground demo not found");
   }

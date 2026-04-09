@@ -177,6 +177,47 @@ OK
 
 Both the key restriction (`~jobs:*`) and the command denial (`-@all` then re-allow only `@read`/`@write`/`brpop`) are enforced before the command runs.
 
+### Elixir
+
+```elixir
+RedisKatas.Security.acl_list()
+RedisKatas.Security.acl_whoami()
+RedisKatas.Security.protected_mode()
+RedisKatas.Security.set_password("kata17-secret")
+RedisKatas.Security.clear_password()
+RedisKatas.Security.acl_setuser("worker", ["on", ">worker-secret", "resetkeys", "~jobs:*", "-@all", "+@read", "+@write"])
+RedisKatas.Security.acl_deluser("worker")
+```
+
+### Node.js
+
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
+```ts
+import * as security from "./src/security.js";
+await security.aclList();
+await security.aclWhoami();
+await security.protectedMode();
+await security.setPassword("kata17-secret");
+await security.clearPassword();
+await security.aclSetUser("worker", "on", ">worker-secret", "resetkeys", "~jobs:*", "-@all", "+@read", "+@write");
+await security.aclDelUser("worker");
+```
+
+### Python
+
+```python
+from src import security
+
+security.acl_list()
+security.acl_whoami()
+security.protected_mode()
+security.set_password("kata17-secret")
+security.clear_password()
+security.acl_setuser("worker", "on", ">worker-secret", "resetkeys", "~jobs:*", "-@all", "+@read", "+@write")
+security.acl_deluser("worker")
+```
+
 ### Verify protected-mode behavior
 
 ```bash

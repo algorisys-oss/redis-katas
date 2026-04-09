@@ -139,6 +139,27 @@ await capstone.dequeueJob();
 await capstone.refreshCachedUser(42, sourceUser(42), 60);
 ```
 
+### Python
+
+```python
+from src import capstone
+
+# Job queue
+capstone.enqueue_job("job-42")
+capstone.list_jobs()
+# => ['job-42']
+capstone.dequeue_job()
+# => 'job-42'
+
+# Cache consistency
+capstone.refresh_cached_user(42)
+# => {'source': 'origin', 'value': {'id': 42, 'name': 'Rajesh', ...}}
+
+from src import caching
+caching.fetch_user(42)
+# => {'source': 'cache', 'value': ...}
+```
+
 ## Validation
 
 - the capstone uses multiple Redis ideas coherently

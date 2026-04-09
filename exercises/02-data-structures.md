@@ -137,6 +137,32 @@ await ds.profileGet("user:42", "name");
 await ds.profileAll("user:42");
 ```
 
+### Python
+
+```python
+from src import data_structures as ds
+
+# Lists (queue)
+ds.push_recent_job("jobs", "job-1")
+ds.push_recent_job("jobs", "job-2")
+ds.list_jobs("jobs")
+
+# Sets (unique tags)
+ds.add_tag("tags", "redis")
+ds.add_tag("tags", "redis")   # duplicate ignored
+ds.list_tags("tags")
+
+# Sorted sets (leaderboard)
+ds.record_score("leaderboard", "alice", 10)
+ds.record_score("leaderboard", "bob", 20)
+ds.top_scores("leaderboard", 5)
+
+# Hashes (profile)
+ds.profile_put("user:42", {"name": "Rajesh", "role": "student"})
+ds.profile_get("user:42", "name")
+ds.profile_all("user:42")
+```
+
 ## Validation
 
 - queues preserve insertion order as expected

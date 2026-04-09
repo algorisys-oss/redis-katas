@@ -60,6 +60,20 @@ await caching.cacheGet("cache:user:42");
 await caching.cacheInvalidate("cache:user:42");
 ```
 
+### Python
+
+```python
+from src import caching
+
+caching.fetch_user(42)
+# => {'source': 'origin', 'value': {'id': 42, 'name': 'Rajesh', 'role': 'student'}}
+
+caching.fetch_user(42)
+# => {'source': 'cache', 'value': {...}}
+
+caching.invalidate_user(42)
+```
+
 The stubbed source function (`sourceUser` / `source_user`) simulates a database lookup. In production, this would be a PostgreSQL query or an API call.
 
 ## Validation

@@ -91,6 +91,38 @@ By default, every read after `CLIENT TRACKING ON` is tracked. Sometimes you only
 
 Use `OPTIN` when most reads are uncacheable scans and only a few are worth the local overhead.
 
+### Elixir
+
+```elixir
+RedisKatas.ClientCaching.client_id()
+RedisKatas.ClientCaching.tracking_info()
+RedisKatas.ClientCaching.enable_tracking()
+RedisKatas.ClientCaching.disable_tracking()
+```
+
+### Node.js
+
+In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas/`):
+
+```ts
+import * as cc from "./src/client-caching.js";
+await cc.clientId();
+await cc.trackingInfo();
+await cc.enableTracking();
+await cc.disableTracking();
+```
+
+### Python
+
+```python
+from src import client_caching as cc
+
+cc.client_id()
+cc.tracking_info()
+cc.enable_tracking()
+cc.disable_tracking()
+```
+
 ## Live coding
 
 The Docker Compose Redis is already RESP3-capable. We will demonstrate using two `redis-cli` sessions and the RESP2 redirect path because it makes the invalidation channel visible.

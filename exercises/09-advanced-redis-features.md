@@ -116,6 +116,24 @@ await advanced.getBit("daily:2024-01-15", 42);
 // => 1
 ```
 
+### Python
+
+```python
+from src import advanced
+
+advanced.pipeline([["SET", "a", "1"], ["INCR", "visits"], ["GET", "a"]])
+# => [True, 1, '1']
+
+advanced.hyperloglog_add("unique-users", "alice", "bob", "alice")
+advanced.hyperloglog_count("unique-users")
+# => 2
+
+advanced.set_bit("daily:2024-01-15", 42, 1)
+# => 0
+advanced.get_bit("daily:2024-01-15", 42)
+# => 1
+```
+
 ## Validation
 
 - pipeline returns all results in a single array

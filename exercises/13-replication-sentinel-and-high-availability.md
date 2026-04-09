@@ -86,6 +86,21 @@ await ha.sentinelMasters();
 // => { error: "Sentinel not configured in this environment: ..." }
 ```
 
+### Python
+
+```python
+from src import high_availability as ha
+
+ha.replication_info()
+# => {'role': 'master', 'connected_slaves': 0, ...}
+
+ha.role()
+# => ['master', ...]
+
+ha.sentinel_masters()
+# => {'error': 'Sentinel not configured: ...'} on standalone
+```
+
 ### Live walkthrough — bring up a 1-primary / 2-replica / 3-sentinel topology
 
 The project ships a standalone compose file at [`docker-compose.sentinel.yml`](../docker-compose.sentinel.yml) that spins up the full topology on different host ports so it does not collide with the default single-node Redis on 6379.

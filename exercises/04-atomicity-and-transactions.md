@@ -111,6 +111,18 @@ await atomicity.naiveRaceCondition();
 await atomicity.watchConflict();
 ```
 
+### Python
+
+```python
+from src import atomicity
+
+atomicity.naive_race_condition()
+# => {'trace': ['client-1 read 10 and wrote 9', ...], 'final_value': '9'}
+
+atomicity.watch_conflict()
+# => {'watched_value': '2', 'conflict': 1, 'exec_result': None}
+```
+
 ## Validation
 
 - the race condition can be reproduced

@@ -92,6 +92,24 @@ await lock.release("lock:job-42", "wrong-token");
 // => false  (not released, token mismatch)
 ```
 
+### Python
+
+```python
+from src import lock
+
+lock.acquire("lock:job-42", "token-abc", 10)
+# => True
+
+lock.ttl("lock:job-42")
+# => 10
+
+lock.release("lock:job-42", "token-abc")
+# => True
+
+lock.release("lock:job-42", "wrong-token")
+# => False
+```
+
 ## Validation
 
 - only one caller acquires the lock at a time

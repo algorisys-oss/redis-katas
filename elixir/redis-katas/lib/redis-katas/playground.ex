@@ -375,6 +375,34 @@ defmodule RedisKatas.Playground do
     {:ok, build_result("cache invalidate and repopulate flow", inspect_ok(before, miss, after_write))}
   end
 
+  # ── security and ACLs ─────────────────────────────────────────
+  defp do_run_demo("security-and-acls", "acl-list") do
+    acl = command(["ACL", "LIST"])
+    case acl do
+      {:ok, value} -> {:ok, build_result("ACL LIST", inspect(value))}
+      {:error, error} -> {:ok, build_result("ACL LIST", "Error: #{Exception.message(error)}")}
+    end
+  end
+
+  defp do_run_demo("security-and-acls", "protected-mode") do
+    pm = command!(["CONFIG", "GET", "protected-mode"])
+    {:ok, build_result("CONFIG GET protected-mode", inspect(pm))}
+  end
+
+  # ── client-side caching ─────────────────────────────────────
+  defp do_run_demo("client-side-caching", "tracking-info") do
+    result = command(["CLIENT", "TRACKINGINFO"])
+    case result do
+      {:ok, value} -> {:ok, build_result("CLIENT TRACKINGINFO", inspect(value))}
+      {:error, error} -> {:ok, build_result("CLIENT TRACKINGINFO", "Not available: #{Exception.message(error)}")}
+    end
+  end
+
+  defp do_run_demo("client-side-caching", "client-id") do
+    cid = command!(["CLIENT", "ID"])
+    {:ok, build_result("CLIENT ID", inspect(cid))}
+  end
+
   defp do_run_demo(_slug, _demo_id) do
     {:error, "playground demo not found"}
   end

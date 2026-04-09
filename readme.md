@@ -51,6 +51,7 @@ docker compose up -d
 - `docker-compose.cluster.yml` runs a 6-node Redis Cluster for kata 14
 - `elixir/redis-katas/` is the Elixir backend implementation
 - `nodejs/redis-katas/` is the Node.js/TypeScript backend implementation
+- `python/redis-katas/` is the Python backend implementation
 - `frontend/` hosts the SolidJS + Tailwind CSS playground
 
 ## Frontend conventions
@@ -103,6 +104,26 @@ node --import tsx --input-type=module
 ```
 
 This launches a Node REPL with TypeScript transformation enabled, so you can `import` the `.ts` modules directly. Paste any kata's `import * as ... from "./src/...js"` line (note the `.js` extension — Node ESM resolves the compiled name even though the source is `.ts`).
+
+Run the Python backend:
+
+```bash
+cd python/redis-katas
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+For the interactive REPL that the kata snippets paste into, start Python from the `python/redis-katas/` directory:
+
+```bash
+python
+```
+
+Then import modules directly: `from src.fundamentals import *`. To start the HTTP server for the frontend playground:
+
+```bash
+python -m src.main
+```
 
 Run the frontend:
 

@@ -74,6 +74,18 @@ await persistence.saveSnapshot();
 // => { before: 1710..., saveResult: "OK", after: 1710... }
 ```
 
+### Python
+
+```python
+from src import persistence
+
+persistence.inspect_persistence()
+# => {'appendonly': {'appendonly': 'yes'}, 'save': {'save': '3600 1 300 100 60 10000'}}
+
+persistence.save_snapshot()
+# => {'before': '2024-...', 'after': '2024-...'}
+```
+
 ## Validation
 
 - the persistence mode is visible from `CONFIG GET` output

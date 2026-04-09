@@ -124,6 +124,33 @@ To start the HTTP server for the playground frontend instead:
 npm run dev
 ```
 
+### Python
+
+```bash
+cd python/redis-katas
+source .venv/bin/activate
+python
+```
+
+Then paste:
+
+```python
+from src import fundamentals
+
+fundamentals.set("greeting", "hello")
+fundamentals.get("greeting")
+fundamentals.incr("visits")
+fundamentals.set_with_ttl("flash", "soon-gone", 5)
+fundamentals.ttl("flash")
+fundamentals.delete("greeting")
+```
+
+To start the HTTP server for the playground frontend instead:
+
+```bash
+python -m src.main
+```
+
 ## Validation
 
 - `PING` returns `PONG`

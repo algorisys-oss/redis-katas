@@ -219,6 +219,21 @@ await messaging.streamRead("events", "0-0");
 // ]
 ```
 
+### Python
+
+```python
+from src import messaging
+
+messaging.subscribe_and_receive("feed:updates", "score changed")
+# => {'published': 1, 'received': 'score changed'}
+
+messaging.stream_add("events", {"type": "score-updated", "user": "42"})
+# => "1710..."
+
+messaging.stream_read("events", "0-0")
+# => [['events', [('1710...', {'type': 'score-updated', 'user': '42'})]]]
+```
+
 ## Validation
 
 - Pub/Sub events are visible only to connected subscribers

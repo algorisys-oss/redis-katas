@@ -65,6 +65,17 @@ await dl.acquireQuorum("lock:job-42", "token-abc", 10, ["node-a", "node-b", "nod
 await dl.releaseAll("lock:job-42", ["node-a", "node-b", "node-c"]);
 ```
 
+### Python
+
+```python
+from src import distributed_lock as dl
+
+dl.acquire_quorum("job-42", "token-abc", 10, ["node-a", "node-b", "node-c"])
+# => {'results': [...], 'quorum': 3, 'acquired': True}
+
+dl.release_all("job-42", ["node-a", "node-b", "node-c"])
+```
+
 ## Validation
 
 - assumptions are spelled out explicitly

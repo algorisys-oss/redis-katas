@@ -129,6 +129,21 @@ await observability.slowlogGet(5);
 // => [...entries...]
 ```
 
+### Python
+
+```python
+from src import observability
+
+observability.memory_info()
+# => {'used_memory': ..., 'used_memory_peak': ..., ...}
+
+observability.keyspace_info()
+# => {'db0': {'keys': 42, 'expires': 3, ...}}
+
+observability.slowlog_get(5)
+# => [...]
+```
+
 ## Validation
 
 - the workload is measurable through `INFO` output
