@@ -236,11 +236,11 @@ Start with Elixir for:
 - supervision and failure demonstrations
 - clean live-coding examples
 
-Keep the repository structure open for future backend folders such as:
+Keep the repository structure open for additional backend folders. Current and planned layout:
 
-- `elixir/`
-- `python/`
-- `node/`
+- `elixir/` — Elixir backend (implemented)
+- `nodejs/` — Node.js / TypeScript backend (implemented)
+- `python/` — placeholder for a future Python backend
 
 ## Suggested Repository Shape
 

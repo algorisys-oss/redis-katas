@@ -65,6 +65,29 @@ Records commands that exceeded a configurable time threshold:
 - `LATENCY LATEST` — show the latest latency events (requires `latency-monitor-threshold` > 0)
 - `DBSIZE` — return the total number of keys
 
+### redis-cli diagnostic flags
+
+These ship with `redis-cli` and are usually the first tools you reach for:
+
+- `redis-cli --latency` — continuously prints round-trip latency to the server (min/max/avg/samples). Run from the same machine as the application to baseline network + server overhead. Add `--latency-history -i 5` to print a fresh sample every 5 seconds, or `--latency-dist` for an ASCII distribution
+- `redis-cli --bigkeys` — scans the keyspace and reports the largest key per data type. Useful when memory is climbing and you don't know who the elephants are. Safe-ish: it uses `SCAN` under the hood, but it does touch every key, so run it on a replica or during low traffic
+- `redis-cli --memkeys` — like `--bigkeys` but ranks by `MEMORY USAGE` rather than element count, which is the metric that actually matters when chasing memory pressure
+- `redis-cli --hotkeys` — finds the most-frequently-accessed keys (requires `maxmemory-policy` set to one of the LFU variants so Redis tracks access frequency)
+
+### Encoding thresholds (the memory cliff)
+
+`OBJECT ENCODING key` reports the *internal* representation Redis is using for a key. Small collections are stored in compact encodings (`listpack` in Redis 7+, formerly `ziplist`/`intset`) and silently *upgrade* to larger general-purpose encodings (`hashtable`, `skiplist`, `quicklist`) once they exceed configurable thresholds:
+
+| Type | Compact encoding | Threshold config | Default |
+|------|------------------|------------------|---------|
+| Hash | `listpack` | `hash-max-listpack-entries` / `hash-max-listpack-value` | 128 entries / 64 bytes |
+| List | `listpack` (per node) | `list-max-listpack-size` | -2 (8 KB per node) |
+| Set (string) | `listpack` | `set-max-listpack-entries` / `set-max-listpack-value` | 128 / 64 |
+| Set (integer-only) | `intset` | `set-max-intset-entries` | 512 |
+| Sorted set | `listpack` | `zset-max-listpack-entries` / `zset-max-listpack-value` | 128 / 64 |
+
+This is the most surprising memory cliff in Redis: a hash with 128 small fields takes a few hundred bytes; the 129th field can multiply that by 5–10× because the whole structure is rewritten as a `hashtable`. If you store many similar small objects, either keep them under the threshold or accept the larger encoding consciously — don't let it surprise you in production. Inspect with `OBJECT ENCODING user:42` and tune with `CONFIG SET hash-max-listpack-entries 256` if your workload calls for it.
+
 ### Hot keys
 
 A single frequently accessed key can dominate CPU time. Detect with:

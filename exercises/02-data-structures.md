@@ -148,7 +148,7 @@ await ds.profileAll("user:42");
 
 - lists are simple but not ideal for ranking or random access by value
 - sets give uniqueness but not ordering; iteration order is not guaranteed
-- sorted sets are powerful but scores need clear meaning; ties are broken by lexicographic order
+- sorted sets are powerful but scores need clear meaning; ties are broken by **byte-wise** comparison of the member string (not locale-aware "alphabetical"), so case and Unicode matter
 - hashes are convenient but do not replace relational joins or nested structures
 - all structures share the same key namespace; a list and a hash cannot use the same key name
 

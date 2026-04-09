@@ -73,7 +73,16 @@ The stubbed source function (`sourceUser` / `source_user`) simulates a database 
 - stale reads are part of the design problem, not a bug
 - TTLs that are too long serve outdated data; TTLs that are too short defeat the purpose of caching
 - invalidation logic is often where bugs hide, especially under concurrent writes
-- cache stampede: many clients miss at the same time and overwhelm the source
+- cache stampede: many clients miss at the same time and overwhelm the source. The standard mitigation is **single-flight** using `SET NX` (the same primitive from kata 10): the first miss claims a short-lived rebuild lock, fetches from the source, populates the cache, and releases. Other clients observe the lock and either wait briefly or serve a slightly stale value:
+
+  ```
+  GET cache:user:42                                  # miss
+  SET cache:user:42:lock <token> NX EX 5             # first client wins
+  # ... fetch from source, SET cache:user:42 ...
+  DEL cache:user:42:lock                             # release
+  ```
+
+  Other patterns: probabilistic early expiration (refresh before TTL with rising probability) and request coalescing in the application layer
 
 ## Stretch goal
 

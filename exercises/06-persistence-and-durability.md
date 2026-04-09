@@ -49,11 +49,13 @@ Both backends include a persistence module with inspection and snapshot operatio
 1. **Inspect persistence** — read `appendonly` and `save` configuration from the running Redis instance
 2. **Save snapshot** — write data, trigger a `SAVE`, compare `LASTSAVE` timestamps, and confirm the key persisted
 
+> **Note:** the project's [docker-compose.yml](../docker-compose.yml) starts Redis with `--appendonly yes`, so AOF is already enabled in this environment. The example outputs below reflect that. If you are running a vanilla Redis elsewhere, expect `appendonly: "no"` instead.
+
 ### Elixir
 
 ```elixir
 RedisKatas.Persistence.config()
-# => {:ok, %{appendonly: "no", save: "3600 1 300 100 60 10000"}}
+# => {:ok, %{appendonly: "yes", save: "3600 1 300 100 60 10000"}}
 
 RedisKatas.Persistence.save_snapshot("test:key", "hello")
 # => {:ok, %{before: 1710..., after: 1710..., value: "hello"}}
@@ -66,7 +68,7 @@ In a Node REPL (`node --import tsx --input-type=module` from `nodejs/redis-katas
 ```ts
 import * as persistence from "./src/persistence.js";
 await persistence.inspectPersistence();
-// => { appendonly: ["appendonly", "yes"], save: ["save", "..."] }
+// => { appendonly: ["appendonly", "yes"], save: ["save", "3600 1 300 100 60 10000"] }
 
 await persistence.saveSnapshot();
 // => { before: 1710..., saveResult: "OK", after: 1710... }
@@ -83,7 +85,7 @@ await persistence.saveSnapshot();
 - stronger durability often costs more write overhead (`appendfsync always` forces an fsync on every write)
 - RDB snapshots may lose all writes since the last snapshot
 - `SAVE` blocks the server; always prefer `BGSAVE` in production
-- `BGSAVE` forks the process, which can cause latency spikes on large datasets due to copy-on-write memory
+- `BGSAVE` forks the process, which can cause latency spikes on large datasets due to copy-on-write memory. The `fork()` syscall itself is fast, but Linux marks every page copy-on-write; when the parent (Redis) subsequently writes to a page, the kernel copies it. On a large Redis with heavy writes during the snapshot, this can briefly approach 2× memory usage and stall command processing while pages are duplicated
 - not every tutorial environment matches production persistence settings
 - hybrid mode (RDB+AOF) is the recommended default for Redis 4+
 

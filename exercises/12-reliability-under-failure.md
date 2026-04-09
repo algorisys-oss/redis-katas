@@ -21,6 +21,34 @@ This kata covers:
 - **idempotency keys** — use `SET key value NX EX ttl` to claim a request identifier before doing work; subsequent retries see the key exists and skip the duplicate
 - **duplicate work and recovery behavior** — understand why "exactly once" is a myth in distributed systems and what "at least once with idempotent handling" actually looks like
 
+### Simulating a real failure
+
+You can reproduce these failure modes against the project's Docker Redis without writing extra code. Two reliable techniques:
+
+**1. Inject latency on the server (DEBUG SLEEP)**
+
+```bash
+docker exec -it redis-katas-redis redis-cli DEBUG SLEEP 5
+```
+
+In a second terminal, run any Redis command — it will block for 5 seconds. This is a stand-in for "the server is slow" and lets you test client-side timeout and retry behavior. **Never use `DEBUG SLEEP` in production**; it blocks the entire single-threaded server.
+
+**2. Kill Redis mid-workflow**
+
+```bash
+# in one shell, start a workflow (e.g., set stage to "started")
+docker exec -it redis-katas-redis redis-cli SET workflow:order-42:stage started
+
+# in another shell, hard-stop Redis:
+docker compose stop redis
+
+# bring it back up — what survived depends on your persistence config
+docker compose start redis
+docker exec -it redis-katas-redis redis-cli GET workflow:order-42:stage
+```
+
+Because [docker-compose.yml](../docker-compose.yml) enables AOF (`--appendonly yes`), the `started` value should survive the restart. Disable AOF (`CONFIG SET appendonly no` then re-stop) and try again to see writes vanish — this is the persistence/durability tradeoff from kata 06 made concrete.
+
 ## Live coding
 
 Both backends include a reliability module that demonstrates workflow state tracking and idempotency. Use the live playground demos:

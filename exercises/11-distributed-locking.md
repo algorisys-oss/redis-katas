@@ -31,6 +31,14 @@ Martin Kleppmann's analysis ("How to do distributed locking", 2016) argues that 
 
 The Redlock author's response emphasizes that the algorithm is safe under reasonable timing bounds. Both perspectives are worth understanding.
 
+> ⚠️ **This kata is a structural walk-through, not a Redlock implementation.** The "nodes" are simulated as namespaced keys (`{node-a}lock:job-42`, `{node-b}lock:job-42`, …) on a single Redis instance. A real Redlock requires:
+> - **N independent Redis processes** on different machines (typically 5)
+> - **Acquisition timing**: measure elapsed time across all `SET NX` calls and subtract from the lease window before deciding the lock is valid
+> - **Quorum math** under partition: a single-instance simulation cannot model network partitions
+> - **Fencing tokens** at the *resource* layer to survive process pauses (see the Kleppmann critique below)
+>
+> Do not lift this code into production. Use a battle-tested library (`redlock-rb`, `node-redlock`, `Redisson`) or, for correctness-critical workloads, a consensus system (etcd, ZooKeeper).
+
 ## Live coding
 
 Both backends include a distributed lock module that simulates multi-node acquisition using namespaced keys on a single Redis instance. Use the live playground demos:

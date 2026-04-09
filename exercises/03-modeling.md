@@ -90,7 +90,10 @@ await modeling.deleteSession("abc", "42");
 ## Failure modes and tradeoffs
 
 - denormalization makes reads easier but updates more complex — deleting a session requires both `DEL` and `SREM`
-- TTL-based models need a cleanup strategy for secondary indexes; when a session hash expires, its entry in the `user-sessions` set becomes stale because `EXPIRE` does not cascade to other keys
+- TTL-based models need a cleanup strategy for secondary indexes; when a session hash expires, its entry in the `user-sessions` set becomes stale because `EXPIRE` does not cascade to other keys. Three common mitigations:
+  1. **Lazy cleanup on read** — when iterating `SMEMBERS user-sessions:42`, call `EXISTS` on each session and `SREM` the missing ones
+  2. **Sorted set by expiry** — store sessions in a `ZADD user-sessions:42 <expiry-epoch> session:abc` and periodically `ZREMRANGEBYSCORE` entries whose score is in the past
+  3. **Keyspace notifications** — enable `notify-keyspace-events Ex` and subscribe to `__keyevent@0__:expired` to react to expirations (note: notifications are best-effort and lost if no subscriber is listening — see Pub/Sub kata)
 - key naming must stay stable across exercises
 - `KEYS pattern` blocks Redis for the entire scan; use `SCAN` for key discovery in any non-trivial dataset
 

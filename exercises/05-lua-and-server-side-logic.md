@@ -138,6 +138,8 @@ await lua.stockDecrement("inventory:item-1", 1);
 - long-running scripts block Redis for all other clients (Redis is single-threaded)
 - all keys accessed by a script should be declared in `KEYS` — this is required for cluster compatibility
 - server-side logic should stay focused and well documented
+- **non-determinism under classic replication**: avoid `TIME`, `SRANDMEMBER`, `RANDOMKEY`, etc. in scripts that are replicated by command, or call `redis.replicate_commands()` (default in Redis 5+) so the script's *effects* are replicated rather than the script itself
+- **`NOSCRIPT` recovery**: when calling `EVALSHA`, the server may reply `NOSCRIPT` if the script was flushed (`SCRIPT FLUSH`) or after a replica failover that did not see the original `SCRIPT LOAD`. The client must fall back to `EVAL` (or re-load) and retry. Both Redix and ioredis handle this transparently when you use their high-level script helpers, but a hand-rolled client must implement it
 
 ## Stretch goal
 

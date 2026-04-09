@@ -31,10 +31,12 @@ Before writing application code, explore Redis directly through the CLI:
 
 ```bash
 docker compose up -d redis
-docker exec -it redis-katas-redis-1 redis-cli
+docker exec -it redis-katas-redis redis-cli
 ```
 
-Try these commands in the CLI first to build intuition:
+> **Tip:** the container name is set explicitly in [docker-compose.yml](../docker-compose.yml) (`container_name: redis-katas-redis`), so Docker does **not** append a `-1` suffix. If you ever forget the name, run `docker compose ps` to see what's running.
+
+Try these commands in the CLI first to build intuition. If your database is empty, the `SCAN` call will return `1) "0"` and an empty list — that's normal; `0` is the "iteration complete" cursor. Run a few `SET` commands first so there is something to find.
 
 ```
 PING

@@ -29,6 +29,22 @@ This kata explains:
 - `WATCH key [key ...]` — mark keys for optimistic locking; if any watched key is modified by another client before `EXEC`, the transaction is aborted (returns `nil`)
 - `UNWATCH` — cancel all `WATCH` monitors
 
+### A worked race example
+
+Suppose `inventory:item-1` starts at `10` and two clients each try to reserve one unit at the same instant using a naive read-modify-write:
+
+```
+time   client A                       client B                       key value
+----   ---------                      ---------                      ---------
+t0                                                                   10
+t1     val = GET inventory:item-1                                    10   (A read 10)
+t2                                    val = GET inventory:item-1     10   (B read 10)
+t3     SET inventory:item-1 9                                        9    (A wrote 9)
+t4                                    SET inventory:item-1 9         9    (B wrote 9)
+```
+
+Both clients believe they decremented successfully. The final value is `9`, but two units were reserved — one decrement was **lost**. This is the lost-update race that `WATCH` exists to detect. Note that no individual command was non-atomic; the bug lives in the *gap between* the `GET` and the `SET`.
+
 ### The WATCH/MULTI/EXEC pattern
 
 ```
@@ -40,7 +56,36 @@ EXEC
 # => returns results if no conflict, or nil if another client modified the key
 ```
 
-If `EXEC` returns `nil`, the caller must retry the entire `WATCH`/read/`MULTI`/`EXEC` cycle.
+If `EXEC` returns `nil`, the caller must retry the entire `WATCH`/read/`MULTI`/`EXEC` cycle. **`WATCH` does not lock the key** — it does not block other writers. It is a *conflict detector*: it tells `EXEC` to refuse the transaction if the watched key changed between `WATCH` and `EXEC`. If you come from SQL, this is **optimistic** concurrency control, not `SELECT ... FOR UPDATE`.
+
+A complete retry loop in pseudocode:
+
+```
+loop:
+  WATCH inventory:item-1
+  val = GET inventory:item-1
+  if val <= 0:
+    UNWATCH                       # nothing to do; release the watch
+    return :out_of_stock
+  MULTI
+  SET inventory:item-1 (val - 1)
+  result = EXEC
+  if result is nil:
+    continue                       # conflict — retry from the top
+  return :ok
+```
+
+In practice you cap the number of retries (e.g., 5) and return an error so high-contention keys don't loop forever — see "Failure modes" below.
+
+### What WATCH actually watches
+
+`WATCH key` fires on **any modification to that key**, regardless of which command caused it:
+
+- `SET`, `DEL`, `EXPIRE` (when it changes the key), `INCR`, `APPEND`, etc.
+- `HSET`/`HDEL` on a hash key — `WATCH user:42` will trigger if *any* field on that hash changes; you cannot watch a single field
+- key expiration counts as a modification: if the watched key TTLs out before `EXEC`, the transaction is aborted
+
+This is coarser than many beginners expect. If you need per-field optimistic locking, model the field as a separate key or move the logic into Lua (kata 05).
 
 ## Live coding
 

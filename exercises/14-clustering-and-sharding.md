@@ -107,7 +107,7 @@ Note: the default Docker Compose runs a single Redis node. The slot calculations
 - key design matters more when locality affects correctness
 - topology changes can surprise naive clients with `MOVED` redirections; smart clients cache the slot map and refresh on `MOVED`
 - cross-slot operations fail with `(error) CROSSSLOT` — this is not recoverable without redesigning keys
-- Lua scripts in a cluster must declare all keys in `KEYS` and they must all map to the same slot
+- Lua scripts (`EVAL`/`EVALSHA`) and Redis Functions (`FCALL`) in a cluster must declare all keys in `KEYS`, and **all of those keys must hash to the same slot**. Cross-slot scripts are rejected outright with `(error) CROSSSLOT Keys in request don't hash to the same slot` — there is no `MOVED`/`ASK` redirection for scripts. Use hash tags to colocate the keys a script needs
 
 ## Stretch goal
 

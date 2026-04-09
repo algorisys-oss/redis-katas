@@ -25,15 +25,17 @@ This kata brings together topics such as:
 
 ### Requirements
 
-1. Enqueue jobs using `LPUSH jobs job-id` (new jobs enter the tail of the logical queue)
-2. Dequeue jobs using `RPOP jobs` (FIFO — oldest job first)
+1. Enqueue jobs using `LPUSH jobs job-id` — pushes onto the **head** of the underlying Redis list
+2. Dequeue jobs using `RPOP jobs` from the **tail** of the underlying list, which is the *oldest* element because we always push to the head
 3. On success, the job is done
 4. On failure, re-enqueue the job for retry
 
+> **Orientation:** Redis list commands are named after the *physical* end of the list (`L` = head/left, `R` = tail/right). To get FIFO ("first in, first out") order from a single list you must push to one end and pop from the other. We use `LPUSH` + `RPOP` here. The equivalent inverted convention is `RPUSH` + `LPOP` — pick one and stay consistent within a queue.
+
 ### Redis commands used
 
-- `LPUSH jobs job-42` — add a job to the queue
-- `RPOP jobs` — atomically remove and return the oldest job
+- `LPUSH jobs job-42` — add a job to the head of the list
+- `RPOP jobs` — atomically remove and return the tail element (the oldest)
 - `LRANGE jobs 0 -1` — inspect the current queue contents
 - `LLEN jobs` — check the queue depth
 
@@ -51,7 +53,7 @@ The basic `LPUSH`/`RPOP` pattern loses jobs if a worker crashes after dequeue. A
 - **Retry counts** — `HINCRBY job:job-42:meta retries 1` to track attempts; `HGET job:job-42:meta retries` to check before re-enqueue
 - **Dead-letter queue** — `LPUSH dead-letter job-42` after max retries
 - **Blocking pop** — `BRPOP jobs 0` blocks until a job arrives instead of polling with `RPOP`
-- **Atomic move** — `RPOPLPUSH jobs processing` (deprecated in Redis 6.2) or `LMOVE jobs processing RIGHT LEFT` atomically moves a job from one list to another
+- **Atomic move** — `LMOVE jobs processing RIGHT LEFT` atomically moves a job from one list to another in a single command. The blocking variant is `BLMOVE jobs processing RIGHT LEFT 0`. The legacy commands `RPOPLPUSH` and `BRPOPLPUSH` still work but are deprecated since Redis 6.2 — prefer `LMOVE`/`BLMOVE` in new code
 
 ### Expected failure modes
 

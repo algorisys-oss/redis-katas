@@ -26,12 +26,14 @@ Ephemeral delivery where messages are only seen by subscribers connected at publ
 
 A Pub/Sub connection is dedicated: once a client calls `SUBSCRIBE`, it can only receive messages and run `SUBSCRIBE`/`UNSUBSCRIBE`/`PING` on that connection.
 
+> **Footgun:** because the connection is dedicated, **a single ioredis or Redix client cannot do both `SUBSCRIBE` and normal commands**. You must open a second connection: one to `SUBSCRIBE`, another to `PUBLISH`/`GET`/`SET`/etc. The Node demo in this kata illustrates the pattern by creating a separate `subscriber` client — see [`nodejs/redis-katas/src/messaging.ts`](../nodejs/redis-katas/src/messaging.ts).
+
 ### Streams
 
 Durable, append-only event logs with auto-generated IDs (since Redis 5):
 
 - `XADD stream * field value [field value ...]` — append an entry; `*` auto-generates a timestamp-based ID
-- `XREAD [COUNT n] [BLOCK ms] STREAMS stream [stream ...] id [id ...]` — read entries after the given ID; use `0-0` to read from the start
+- `XREAD [COUNT n] [BLOCK ms] STREAMS stream [stream ...] id [id ...]` — read entries with IDs **strictly greater than** the supplied ID. Use `0-0` (or `0`) to read from the very start; use the last ID you saw to resume. Subtle: `XREAD` with the last-seen ID will **not** re-deliver that entry, only newer ones
 - `XRANGE stream start end [COUNT n]` — read entries in a range; use `-` and `+` for min/max
 - `XLEN stream` — return the number of entries in the stream
 - `XTRIM stream MAXLEN|MINID n` — trim the stream to prevent unbounded growth
@@ -89,7 +91,16 @@ await messaging.streamAdd("events", { type: "score-updated", user: "42" });
 // => "1710..."  (auto-generated stream ID)
 
 await messaging.streamRead("events", "0-0");
-// => [[...entries...]]
+// ioredis returns a deeply nested tuple — annotated example:
+// [
+//   [
+//     "events",                                          // stream name
+//     [
+//       [ "1710000000000-0",                             // entry ID
+//         [ "type", "score-updated", "user", "42" ] ]    // flat [field, value, field, value]
+//     ]
+//   ]
+// ]
 ```
 
 ## Validation
