@@ -1,6 +1,6 @@
 # Exercise 19: Modules and Extensions
 
-[← Client-Side Caching](18-client-side-caching.md)
+[← Client-Side Caching](18-client-side-caching.md) | [Next: Real-World Patterns →](20-real-world-patterns.md)
 
 ## Objective
 
@@ -208,4 +208,4 @@ Pick the one module that maps most directly to a real problem you have right now
 
 ---
 
-[← Client-Side Caching](18-client-side-caching.md)
+[← Client-Side Caching](18-client-side-caching.md) | [Next: Real-World Patterns →](20-real-world-patterns.md)

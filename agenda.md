@@ -256,6 +256,16 @@ Survey the Redis module ecosystem beyond core.
 - operational and licensing reality check (SSPL, Valkey fork)
 - live coding: start a Redis Stack container, try one snippet per module
 
+### 20. Real-World Patterns
+
+Combine multiple Redis techniques into five production-ready mini use cases.
+
+- **Login attempt tracker + account lockout** — INCR with TTL as a self-cleaning state machine, Lua atomic check-and-lock
+- **Sliding window rate limiter** — sorted set with timestamp scores, eliminates fixed-window boundary spikes
+- **Real-time counters dashboard** — INCR for exact counts, HyperLogLog for unique visitors, bitmaps for active users, pipelined into a single read
+- **Feature flags with percentage rollout** — kill switch + opt-in set + deterministic hash rollout, no deploys needed
+- **Autocomplete with ZRANGEBYLEX** — sub-millisecond prefix matching with real-time term updates
+
 ## Initial Backend Plan
 
 Start with Elixir for:

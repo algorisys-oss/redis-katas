@@ -512,6 +512,95 @@ return 0
       };
     }
 
+    // ── real-world patterns ─────────────────────────────────────
+    case "real-world-patterns/login-tracker": {
+      const loginScript = `
+local fails = redis.call('INCR', KEYS[1])
+if fails == 1 then redis.call('EXPIRE', KEYS[1], ARGV[2]) end
+if fails >= tonumber(ARGV[1]) then redis.call('SET', KEYS[2], '1', 'EX', ARGV[3]) end
+local locked = redis.call('EXISTS', KEYS[2])
+return {fails, locked}
+`;
+      const results = [];
+      for (let i = 0; i < 5; i++) {
+        results.push(
+          await redis.eval(
+            loginScript, 2,
+            "login-fail:user-42", "account-locked:user-42",
+            "5", "600", "900",
+          ),
+        );
+      }
+      const locked = await redis.exists("account-locked:user-42");
+      await redis.del("login-fail:user-42", "account-locked:user-42");
+      return {
+        command: "login attempt tracker (5 failures)",
+        output: inspect(results, locked),
+      };
+    }
+    case "real-world-patterns/sliding-rate-limiter": {
+      const rateScript = `
+local key = KEYS[1]
+local now = tonumber(ARGV[1])
+local window = tonumber(ARGV[2])
+local limit = tonumber(ARGV[3])
+local request_id = ARGV[4]
+redis.call('ZREMRANGEBYSCORE', key, 0, now - window)
+local count = redis.call('ZCARD', key)
+if count >= limit then return {0, count} end
+redis.call('ZADD', key, now, request_id)
+redis.call('EXPIRE', key, math.ceil(window / 1000))
+return {1, count + 1}
+`;
+      const now = Date.now();
+      const results = [];
+      for (let i = 1; i <= 3; i++) {
+        results.push(
+          await redis.eval(rateScript, 1, "rate:api:user-42", String(now + i), "60000", "100", `req-${i}`),
+        );
+      }
+      return {
+        command: "sliding window rate limiter (3 requests)",
+        output: inspect(results),
+      };
+    }
+    case "real-world-patterns/counters-dashboard": {
+      for (let i = 0; i < 3; i++) await redis.incr("pageview:home:2024-01-15");
+      await redis.pfadd("uv:home:2024-01-15", "user-1", "user-2", "user-3", "user-1");
+      await redis.setbit("online:min-1", 42, 1);
+      await redis.setbit("online:min-1", 99, 1);
+      const pipe = redis.pipeline();
+      pipe.get("pageview:home:2024-01-15");
+      pipe.pfcount("uv:home:2024-01-15");
+      pipe.bitcount("online:min-1");
+      const results = await pipe.exec();
+      return {
+        command: "counters dashboard (views, unique, active)",
+        output: inspect(results!.map((r) => r[1])),
+      };
+    }
+    case "real-world-patterns/feature-flags": {
+      await redis.set("feature:dark-mode:enabled", "1");
+      await redis.sadd("feature:dark-mode:users", "user-42");
+      const enabled = await redis.get("feature:dark-mode:enabled");
+      const member = await redis.sismember("feature:dark-mode:users", "user-42");
+      await redis.set("feature:dark-mode:enabled", "0");
+      const killed = await redis.get("feature:dark-mode:enabled");
+      return {
+        command: "feature flags (enable, check, kill)",
+        output: inspect(enabled, member, killed),
+      };
+    }
+    case "real-world-patterns/autocomplete": {
+      await redis.zadd("autocomplete:search", 0, "redis", 0, "redlock", 0, "react", 0, "remix", 0, "rust");
+      const red = await redis.call("ZRANGEBYLEX", "autocomplete:search", "[red", "[red\xff", "LIMIT", "0", "10");
+      const re = await redis.call("ZRANGEBYLEX", "autocomplete:search", "[re", "[re\xff", "LIMIT", "0", "10");
+      return {
+        command: "autocomplete (prefix search)",
+        output: inspect(red, re),
+      };
+    }
+
     // ── security and ACLs ──────────────────────────────────────
     case "security-and-acls/acl-list": {
       let output: string;

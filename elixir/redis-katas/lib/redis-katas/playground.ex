@@ -375,6 +375,78 @@ defmodule RedisKatas.Playground do
     {:ok, build_result("cache invalidate and repopulate flow", inspect_ok(before, miss, after_write))}
   end
 
+  # ── real-world patterns ─────────────────────────────────────
+  defp do_run_demo("real-world-patterns", "login-tracker") do
+    results = Enum.map(1..5, fn _ ->
+      command!(["EVAL", """
+      local fails = redis.call('INCR', KEYS[1])
+      if fails == 1 then redis.call('EXPIRE', KEYS[1], ARGV[2]) end
+      if fails >= tonumber(ARGV[1]) then redis.call('SET', KEYS[2], '1', 'EX', ARGV[3]) end
+      local locked = redis.call('EXISTS', KEYS[2])
+      return {fails, locked}
+      """, "2", "login-fail:user-42", "account-locked:user-42", "5", "600", "900"])
+    end)
+
+    locked = command!(["EXISTS", "account-locked:user-42"])
+    command!(["DEL", "login-fail:user-42", "account-locked:user-42"])
+    {:ok, build_result("login attempt tracker (5 failures)", inspect_ok(results, locked))}
+  end
+
+  defp do_run_demo("real-world-patterns", "sliding-rate-limiter") do
+    now = System.system_time(:millisecond)
+    results = Enum.map(1..3, fn i ->
+      command!(["EVAL", """
+      local key = KEYS[1]
+      local now = tonumber(ARGV[1])
+      local window = tonumber(ARGV[2])
+      local limit = tonumber(ARGV[3])
+      local request_id = ARGV[4]
+      redis.call('ZREMRANGEBYSCORE', key, 0, now - window)
+      local count = redis.call('ZCARD', key)
+      if count >= limit then return {0, count} end
+      redis.call('ZADD', key, now, request_id)
+      redis.call('EXPIRE', key, math.ceil(window / 1000))
+      return {1, count + 1}
+      """, "1", "rate:api:user-42", to_string(now + i), "60000", "100", "req-#{i}"])
+    end)
+
+    {:ok, build_result("sliding window rate limiter (3 requests)", inspect(results))}
+  end
+
+  defp do_run_demo("real-world-patterns", "counters-dashboard") do
+    Enum.each(1..3, fn _ -> command!(["INCR", "pageview:home:2024-01-15"]) end)
+    command!(["PFADD", "uv:home:2024-01-15", "user-1", "user-2", "user-3", "user-1"])
+    command!(["SETBIT", "online:min-1", "42", "1"])
+    command!(["SETBIT", "online:min-1", "99", "1"])
+
+    results = Redix.pipeline!(@redis, [
+      ["GET", "pageview:home:2024-01-15"],
+      ["PFCOUNT", "uv:home:2024-01-15"],
+      ["BITCOUNT", "online:min-1"]
+    ])
+
+    {:ok, build_result("counters dashboard (views, unique, active)", inspect(results))}
+  end
+
+  defp do_run_demo("real-world-patterns", "feature-flags") do
+    command!(["SET", "feature:dark-mode:enabled", "1"])
+    command!(["SADD", "feature:dark-mode:users", "user-42"])
+    enabled = command!(["GET", "feature:dark-mode:enabled"])
+    member = command!(["SISMEMBER", "feature:dark-mode:users", "user-42"])
+    command!(["SET", "feature:dark-mode:enabled", "0"])
+    killed = command!(["GET", "feature:dark-mode:enabled"])
+
+    {:ok, build_result("feature flags (enable, check, kill)", inspect_ok(enabled, member, killed))}
+  end
+
+  defp do_run_demo("real-world-patterns", "autocomplete") do
+    command!(["ZADD", "autocomplete:search", "0", "redis", "0", "redlock", "0", "react", "0", "remix", "0", "rust"])
+    red = command!(["ZRANGEBYLEX", "autocomplete:search", "[red", "[red\xff", "LIMIT", "0", "10"])
+    re = command!(["ZRANGEBYLEX", "autocomplete:search", "[re", "[re\xff", "LIMIT", "0", "10"])
+
+    {:ok, build_result("autocomplete (prefix search)", inspect_ok(red, re))}
+  end
+
   # ── security and ACLs ─────────────────────────────────────────
   defp do_run_demo("security-and-acls", "acl-list") do
     acl = command(["ACL", "LIST"])

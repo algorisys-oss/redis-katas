@@ -359,6 +359,72 @@ def _client_id():
     cid = r.execute_command("CLIENT", "ID")
     return {"command": "CLIENT ID", "output": _inspect(cid)}
 
+# -- real-world patterns --
+def _login_tracker():
+    r = get_client()
+    script = """
+local fails = redis.call('INCR', KEYS[1])
+if fails == 1 then redis.call('EXPIRE', KEYS[1], ARGV[2]) end
+if fails >= tonumber(ARGV[1]) then redis.call('SET', KEYS[2], '1', 'EX', ARGV[3]) end
+local locked = redis.call('EXISTS', KEYS[2])
+return {fails, locked}
+"""
+    results = [r.eval(script, 2, "login-fail:user-42", "account-locked:user-42", "5", "600", "900") for _ in range(5)]
+    locked = r.exists("account-locked:user-42")
+    r.delete("login-fail:user-42", "account-locked:user-42")
+    return {"command": "login tracker (5 failures)", "output": _inspect(results, locked)}
+
+def _sliding_rate():
+    import time as _time
+    r = get_client()
+    script = """
+local key = KEYS[1]
+local now = tonumber(ARGV[1])
+local window = tonumber(ARGV[2])
+local limit = tonumber(ARGV[3])
+local request_id = ARGV[4]
+redis.call('ZREMRANGEBYSCORE', key, 0, now - window)
+local count = redis.call('ZCARD', key)
+if count >= limit then return {0, count} end
+redis.call('ZADD', key, now, request_id)
+redis.call('EXPIRE', key, math.ceil(window / 1000))
+return {1, count + 1}
+"""
+    now = int(_time.time() * 1000)
+    results = [r.eval(script, 1, "rate:api:user-42", str(now + i), "60000", "100", f"req-{i}") for i in range(1, 4)]
+    return {"command": "sliding rate limiter (3 requests)", "output": _inspect(results)}
+
+def _counters_dashboard():
+    r = get_client()
+    for _ in range(3):
+        r.incr("pageview:home:2024-01-15")
+    r.pfadd("uv:home:2024-01-15", "user-1", "user-2", "user-3", "user-1")
+    r.setbit("online:min-1", 42, 1)
+    r.setbit("online:min-1", 99, 1)
+    pipe = r.pipeline(transaction=False)
+    pipe.get("pageview:home:2024-01-15")
+    pipe.pfcount("uv:home:2024-01-15")
+    pipe.bitcount("online:min-1")
+    results = pipe.execute()
+    return {"command": "counters dashboard", "output": _inspect({"views": results[0], "unique": results[1], "active": results[2]})}
+
+def _feature_flags():
+    r = get_client()
+    r.set("feature:dark-mode:enabled", "1")
+    r.sadd("feature:dark-mode:users", "user-42")
+    enabled = r.get("feature:dark-mode:enabled")
+    member = r.sismember("feature:dark-mode:users", "user-42")
+    r.set("feature:dark-mode:enabled", "0")
+    killed = r.get("feature:dark-mode:enabled")
+    return {"command": "feature flags", "output": _inspect(enabled, member, killed)}
+
+def _autocomplete():
+    r = get_client()
+    r.zadd("autocomplete:search", {"redis": 0, "redlock": 0, "react": 0, "remix": 0, "rust": 0})
+    red = r.zrangebylex("autocomplete:search", "[red", "[red\xff", start=0, num=10)
+    re = r.zrangebylex("autocomplete:search", "[re", "[re\xff", start=0, num=10)
+    return {"command": "autocomplete", "output": _inspect(red, re)}
+
 DEMOS = {
     "fundamentals/ping": _ping,
     "fundamentals/set-get": _set_get,
@@ -399,4 +465,9 @@ DEMOS = {
     "security-and-acls/protected-mode": _protected_mode,
     "client-side-caching/tracking-info": _tracking_info,
     "client-side-caching/client-id": _client_id,
+    "real-world-patterns/login-tracker": _login_tracker,
+    "real-world-patterns/sliding-rate-limiter": _sliding_rate,
+    "real-world-patterns/counters-dashboard": _counters_dashboard,
+    "real-world-patterns/feature-flags": _feature_flags,
+    "real-world-patterns/autocomplete": _autocomplete,
 }

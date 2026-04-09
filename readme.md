@@ -46,7 +46,7 @@ docker compose up -d
 
 - `agenda.md` contains the curriculum plan
 - `docker-compose.yml` runs Redis and optional PostgreSQL locally
-- `exercises/` holds the learning material for each kata as `01-title.md` files (19 exercises total)
+- `exercises/` holds the learning material for each kata as `01-title.md` files (20 exercises total)
 - `docker-compose.sentinel.yml` runs a 1-primary / 2-replica / 3-sentinel topology for kata 13
 - `docker-compose.cluster.yml` runs a 6-node Redis Cluster for kata 14
 - `elixir/redis-katas/` is the Elixir backend implementation
