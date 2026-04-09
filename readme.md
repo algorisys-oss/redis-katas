@@ -2,7 +2,7 @@
 
 Hands-on Redis exercises that start with the basics and grow into advanced and distributed system scenarios.
 
-There are two parallel backend implementations (Elixir and Node.js/TypeScript) and a SolidJS + Tailwind CSS frontend that exposes a live playground UI for each kata. PostgreSQL is included for shared-data and consistency scenarios where Redis must stay in sync across concurrent work. Each kata combines:
+There are three parallel backend implementations (Elixir, Node.js/TypeScript, and Python) and a SolidJS + Tailwind CSS frontend that exposes a live playground UI for each kata. PostgreSQL is included for shared-data and consistency scenarios where Redis must stay in sync across concurrent work. Each kata combines:
 
 - technical explanation
 - live coding
@@ -16,6 +16,7 @@ Before you begin, make sure the following are installed and the Docker daemon is
 - **Docker** with Compose v2 (`docker compose version` should print a version)
 - **Elixir 1.15+** with `mix` (only if you want to run the Elixir backend)
 - **Node.js 20+** with `npm` (only if you want to run the Node backend or the frontend)
+- **Python 3.11+** (only if you want to run the Python backend)
 
 Verify Docker is healthy before bringing up infrastructure:
 
@@ -137,12 +138,31 @@ The playground panels in the frontend call the configured backend API (`http://l
 
 > **Example output disclaimer:** several katas show outputs containing placeholder digits like `1710...` for stream IDs and Unix timestamps. Your actual output will have different digits — that is expected, not a bug.
 
-## Initial roadmap
+## Curriculum overview
 
-The current scaffold focuses on:
+20 exercises spanning fundamentals through production patterns:
 
-1. bootstrapping Docker-based infrastructure
-2. preparing the Elixir backend
-3. locking in SolidJS plus Tailwind CSS as the frontend stack
-4. creating the first fundamentals exercise
-5. expanding toward transactions, Lua, caching, locks, and distributed locking
+| # | Title | Focus |
+|---|-------|-------|
+| 01 | Fundamentals | Keys, strings, counters, TTLs, SCAN |
+| 02 | Data Structures | Lists, sets, sorted sets, hashes |
+| 03 | Modeling | Key naming, secondary indexes, denormalization |
+| 04 | Atomicity and Transactions | MULTI/EXEC, WATCH, optimistic locking |
+| 05 | Lua and Server-Side Logic | EVAL, rate limiters, stock guards |
+| 06 | Persistence and Durability | RDB, AOF, hybrid, appendfsync modes |
+| 07 | Caching Patterns | Cache-aside, write-through, stampede mitigation |
+| 08 | Pub/Sub and Streams | Pub/Sub, streams, consumer groups with crash recovery |
+| 09 | Advanced Redis Features | Pipelines, HyperLogLog, bitmaps, geospatial |
+| 10 | Locks and Coordination | SET NX EX, token-based safe unlock via Lua |
+| 11 | Distributed Locking | Redlock overview, Kleppmann critique, fencing tokens |
+| 12 | Reliability Under Failure | Retries, idempotency keys, failure simulation |
+| 13 | Replication, Sentinel, HA | Master-replica, Sentinel failover (live demo) |
+| 14 | Clustering and Sharding | Hash slots, hash tags, MOVED/ASK (live demo) |
+| 15 | Performance and Observability | INFO, SLOWLOG, eviction, encoding thresholds |
+| 16 | Capstone Scenarios | Job queue + cache-DB consistency exercises |
+| 17 | Security and ACLs | Protected-mode, requirepass, ACL users, TLS |
+| 18 | Client-Side Caching | CLIENT TRACKING, RESP3, invalidation modes |
+| 19 | Modules and Extensions | RedisJSON, RediSearch, RedisBloom, RedisTimeSeries |
+| 20 | Real-World Patterns | Login tracker, sliding rate limiter, counters, feature flags, autocomplete |
+
+See [agenda.md](agenda.md) for the full curriculum plan.
